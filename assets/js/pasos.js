@@ -25,17 +25,14 @@
   };
   var yt = function (q) { return 'https://www.youtube.com/results?search_query=' + encodeURIComponent(q); };
 
-  // Capítulos del libro, índice definitivo aprobado el 19 de noviembre de 2026
+  // Capítulos del libro El Observador Audiovisual, índice de 13 capítulos (22 de noviembre de 2026)
   var CAP = {
-    6: 'Cap. 6 · Del punctum al scroll', 7: 'Cap. 7 · Observar no es mirar', 10: 'Cap. 10 · Narrar, sentir y justificar',
-    11: 'Cap. 11 · De la ilusión de vida al mundo justificable', 12: 'Cap. 12 · Principios de dirección con IA',
-    13: 'Cap. 13 · Un sistema de compuertas', 14: 'Cap. 14 · Protocolos para creación audiovisual con IA', 15: 'Cap. 15 · Laboratorio',
-    16: 'Cap. 16 · La Base Olvera', 17: 'Cap. 17 · Estética de la imagen generada', 18: 'Cap. 18 · Estética del sonido y del silencio',
-    19: 'Cap. 19 · Estética del tiempo y del montaje', 20: 'Cap. 20 · Estética de la imperfección y la huella humana',
-    21: 'Cap. 21 · Pedagogía del Observador Audiovisual', 22: 'Cap. 22 · Hacia un nuevo potencial: el caso «El bosque cambia»', 23: 'Cap. 23 · Implementación profesional',
-    24: 'Cap. 24 · Ética de la dirección audiovisual con IA', 25: 'Cap. 25 · El futuro del Observador Audiovisual', 26: 'Cap. 26 · Manifiesto'
+    1: 'Cap. 1 · Reynaud, Méliès y Cohl', 2: 'Cap. 2 · De la rampa al scroll', 3: 'Cap. 3 · Las inteligencias del observador',
+    4: 'Cap. 4 · Estética, ética y signos', 5: 'Cap. 5 · Principios y recomendaciones', 6: 'Cap. 6 · Historia y personajes',
+    7: 'Cap. 7 · Lenguaje del cine y flujo', 8: 'Cap. 8 · El bosque cambia', 9: 'Cap. 9 · Base Olvera e imagen generada',
+    10: 'Cap. 10 · Sonido, tiempo y huella', 11: 'Cap. 11 · Ética de la aparición', 12: 'Cap. 12 · Pedagogía, práctica y futuro',
+    13: 'Cap. 13 · Manifiesto y carta'
   };
-  var mod = function (n) { return 'Cap. 22 · «El bosque cambia», módulo ' + n; };
   var V = {
     comp: { t: 'Por qué tus videos todavía no se ven como películas', canal: 'Genery', url: yt('Genery Por qué tus videos todavía no se ven como películas') },
     rostro: { t: '¿Por qué los actores de Hollywood se ven tan diferentes en la vida real?', canal: 'canal por confirmar', url: yt('Por qué los actores de Hollywood se ven tan diferentes en la vida real') },
@@ -49,31 +46,31 @@
   var PX = function (tema, url) { return { t: 'Pixar in a Box · ' + tema, url: url || 'https://www.khanacademy.org/computing/pixar' }; };
   var HIST = 'https://www.khanacademy.org/computing/pixar/storytelling';
   var LEC = {
-    'pre-01': [[10, mod(1)], [V.canal], PX('El arte de contar historias', HIST)],
-    'pre-02': [[10, 11, mod(1)], [V.canal], PX('El arte de contar historias', HIST)],
-    'pre-03': [[18], [V.canal], PX('Sonido y efectos')],
-    'pre-04': [[19, mod(3)], [V.canal], PX('El arte de contar historias', HIST)],
-    'pre-05': [[16, mod(4)], [V.comp], PX('Sets y escenarios')],
-    'pre-06': [[19, mod(3), mod(4)], [V.canal], PX('El arte de contar historias', HIST)],
-    'pre-07': [[16, 11, mod(2)], [V.rostro], PX('Modelado de personajes')],
-    'pre-08': [[12, mod(5)], [V.comp], PX('Cámaras virtuales')],
-    'pro-01': [[11], [V.actores], PX('Animación')],
-    'pro-02': [[12, 14], [V.rodaje], PX('Cámaras virtuales')],
-    'pro-03': [[17], [V.visual], PX('Ciencia del color')],
-    'pro-04': [[14, 15, 20], [V.canal], PX('Animación')],
-    'post-01': [[18], [V.actores], PX('Sonido y efectos')],
-    'post-02': [[18], [V.canal], PX('Sonido y efectos')],
-    'post-03': [[18], [V.canal], PX('Sonido y efectos')],
-    'post-04': [[19], [V.secuencia], PX('El arte de contar historias', HIST)],
-    'post-05': [[17], [V.visual], PX('Ciencia del color')],
-    'eva-01': [[21], [V.canal], PX('El arte de contar historias', HIST)],
-    'eva-02': [[6], [V.finales], PX('El arte de contar historias', HIST)],
-    'eva-03': [[13, 24], [V.canal], PX('El arte de contar historias', HIST)],
-    'dis-01': [[mod(6), mod(7), mod(8), 23], [V.canal], PX('El arte de contar historias', HIST)],
-    'dis-02': [[mod(4)], [V.comp], PX('El arte de contar historias', HIST)],
-    'dis-03': [[mod(4)], [V.secuencia], PX('Animación')],
-    'dis-04': [[6, 23], [V.canal], PX('El arte de contar historias', HIST)],
-    'dis-05': [[25, 26, 22], [V.finales], PX('El arte de contar historias', HIST)]
+    'pre-01': [[6, 8], [V.canal], PX('El arte de contar historias', HIST)],
+    'pre-02': [[6, 8], [V.canal], PX('El arte de contar historias', HIST)],
+    'pre-03': [[10, 8], [V.canal], PX('Sonido y efectos')],
+    'pre-04': [[7, 10, 8], [V.canal], PX('El arte de contar historias', HIST)],
+    'pre-05': [[9, 7, 8], [V.comp], PX('Sets y escenarios')],
+    'pre-06': [[10, 7, 8], [V.canal], PX('El arte de contar historias', HIST)],
+    'pre-07': [[6, 9, 8], [V.rostro], PX('Modelado de personajes')],
+    'pre-08': [[7, 5, 8], [V.comp], PX('Cámaras virtuales')],
+    'pro-01': [[6, 10], [V.actores], PX('Animación')],
+    'pro-02': [[7, 5], [V.rodaje], PX('Cámaras virtuales')],
+    'pro-03': [[9], [V.visual], PX('Ciencia del color')],
+    'pro-04': [[7, 5, 10], [V.canal], PX('Animación')],
+    'post-01': [[10], [V.actores], PX('Sonido y efectos')],
+    'post-02': [[10], [V.canal], PX('Sonido y efectos')],
+    'post-03': [[10], [V.canal], PX('Sonido y efectos')],
+    'post-04': [[10], [V.secuencia], PX('El arte de contar historias', HIST)],
+    'post-05': [[9], [V.visual], PX('Ciencia del color')],
+    'eva-01': [[12], [V.canal], PX('El arte de contar historias', HIST)],
+    'eva-02': [[2, 4], [V.finales], PX('El arte de contar historias', HIST)],
+    'eva-03': [[11, 5], [V.canal], PX('El arte de contar historias', HIST)],
+    'dis-01': [[1, 8, 12], [V.canal], PX('El arte de contar historias', HIST)],
+    'dis-02': [[8, 7], [V.comp], PX('El arte de contar historias', HIST)],
+    'dis-03': [[8, 7], [V.secuencia], PX('Animación')],
+    'dis-04': [[2, 12], [V.canal], PX('El arte de contar historias', HIST)],
+    'dis-05': [[12, 13], [V.finales], PX('El arte de contar historias', HIST)]
   };
   function lecturas(clave) {
     var d = LEC[clave];
@@ -115,7 +112,7 @@
       '02': {
         intro: 'La idea se vuelve historia en tres capas: la premisa que la historia pone a prueba, la frase que la cuenta y los movimientos que la ordenan.',
         bloques: [
-          bl('Texto', { etiqueta: 'Premisa', parrafos: ['El verdadero hogar no es el territorio que te arrebataron, sino la comunidad viva que construyes con quienes se cuidan mutuamente.'], ancho: '360px' }),
+          bl('Texto', { etiqueta: 'Premisa', parrafos: ['El verdadero hogar está en la comunidad viva que construyes con quienes se cuidan, aunque te hayan arrebatado el territorio.'], ancho: '360px' }),
           bl('Texto', { etiqueta: 'Logline', parrafos: ['Separados de su madre por la violencia de una frontera, tres hermanos escapan de su encierro con la ayuda de animales del bosque y la redención de un antiguo opresor. Está en juego la posibilidad de sanar el desplazamiento construyendo un nuevo hogar.'], ancho: '420px' }),
           bl('Lista', { etiqueta: 'Sinopsis en cinco movimientos', items: [
             { n: '1', t: 'Inicio', v: 'Ámbar y sus hermanos crecen seguros en el bosque junto a su madre, unidos por una señal rítmica.' },
@@ -145,11 +142,10 @@
             ['El lema', '«Nadie se queda atrás» arma una historia de apoyo mutuo.'],
             ['El cierre', 'Ámbar recibe a una cría asustada: el dolor vivido se vuelve acogida.']]) }),
           bl('Texto', { etiqueta: 'Dónde se separa de tu intención', parrafos: ['La letra muestra cómo separaron a la familia, pero no por qué. La segunda mitad es densa para un niño pequeño. Junco pasa muy rápido de guardia a familia.'] }),
-          bl('Cjd', { etiqueta: 'Registro de la decisión', agencia: 'asistida', items: kv([
-            ['Decisión', 'Dejar la canción como está.'],
-            ['Función', 'Transmitir la separación de la familia sin explicarla con conceptos.'],
-            ['Evidencia', 'La alegoría de los animales transmite bien la metáfora.'],
-            ['Efecto', 'El audio está bien logrado y es emotivo.']]) })
+          bl('Campos', { etiqueta: 'Recomendación de la IA', ancho: '420px', items: kv([
+            ['Lo que propone', 'Dejar la canción como está.'],
+            ['Por qué', 'Transmite la separación de la familia sin explicarla con conceptos; la alegoría de los animales lleva la metáfora, y el audio está bien logrado y es emotivo.'],
+            ['Lo que hiciste', 'La aceptaste. Queda en la traza; el reporte final lo resume.']]) })
         ]
       },
       '04': {
@@ -173,7 +169,7 @@
         ]
       },
       '05': {
-        intro: 'Cada viñeta del desglose pide un boceto de línea: composición, pose y dirección de la mirada, sin color todavía.',
+        intro: 'En Rodaje, cada viñeta del desglose pide un boceto de línea: composición, pose y dirección de la mirada, sin color todavía.',
         bloques: [
           bl('Avance', { etiqueta: 'Bocetos aprobados', hecho: '45', total: '72', pct: 62.5, nota: 'Las 72 viñetas se producen con 68 láminas.' }),
           bl('Galeria', { etiqueta: 'Banco de bocetos', items: [
@@ -181,11 +177,9 @@
             img('67a590ce696bbb3a956ddc42d36fdc93', 'Luciérnagas trazando caminos de luz', 'Las luciérnagas'),
             img('80da97d38536db513948b99f78ade4f4', 'Un mapache sobre una rama, de noche', 'El mapache'),
             img('e31e158fb0afe8ec6fefe7cfdfaa0b02', 'Conejos en un túnel hacia la luz', 'El túnel'),
-            img('b44320f3738f784b419f0f22381785db', 'Ardillas en la orilla mientras otras cruzan el río', 'El cruce'),
             img('2734069640d03d4e3dbdafb6584ed560', 'Tortugas en el agua entre luciérnagas', 'Las tortugas'),
             img('f7935faa356a9afcafd937f508981752', 'Ardillas corren de noche bajo la luna llena', 'La carrera'),
             img('2bdd0276a84ea7b85418e8352c321332', 'Una fila de ardillas frente a los jaguares', 'Los jaguares'),
-            img('b1bea4c0724977c7c35a9017d9474108', 'Figuras avanzan por un claro entre pinos', 'El éxodo'),
             img('e1cbe6b5f6901e3ba99e36a8ee12f021', 'El Gran Árbol con figuras que caminan hacia él', 'La llegada')] }),
           Object.assign(acc(['Subir un boceto', 'Pedir variantes de composición', 'Aprobar boceto']), { url: 'https://claude.ai/artifact/GWU4LagtLfNuaYjVkrSrnQ', urlTexto: 'Abrir el banco de bocetos', hayUrl: true })
         ]
@@ -205,7 +199,7 @@
         ]
       },
       '07': {
-        intro: 'Antes de producir, cada personaje y cada lugar quedan fijados en una hoja modelo, para que sean los mismos en todas las tomas. El aspecto se deriva de la psicología, y la voz, de los dos.',
+        intro: 'En Mundo, antes de producir, cada personaje y cada lugar quedan fijados en una hoja modelo, para que sean los mismos en todas las tomas. El aspecto se deriva de la psicología, y la voz, de los dos.',
         bloques: [
           bl('Campos', { etiqueta: 'Ámbar · 1 · psicología', ancho: '520px', items: kv([
             ['Deseo', 'Reencontrar a su madre para devolverles la seguridad a sus hermanos.'],
@@ -214,6 +208,10 @@
             ['Máscara', 'La líder que no se permite temblar.'],
             ['Contradicción', 'Dice que nadie se queda atrás, pero duda en aceptar la ayuda de un antiguo guardia.'],
             ['Miedo', POR], ['La mentira que cree', POR], ['Qué hace si no lo obtiene', POR]]) }),
+          bl('Cjd', { etiqueta: 'Registro de la decisión · personaje', agencia: 'asistida', items: kv([
+            ['Decisión', 'Ámbar cuida y dirige; su necesidad es soltar el control y confiar en los demás.'],
+            ['Función', 'Que la protagonista cambie de verdad: de la líder que no se permite temblar a la hermana que acepta ayuda.'],
+            ['Evidencia', POR], ['Ajuste', POR]]) }),
           bl('Campos', { etiqueta: 'Ámbar · 2 · aspecto y 3 · voz', ancho: '360px', items: kv([
             ['Lo que ya tiene', 'Pelaje anaranjado suave, ojos avellana grandes, postura erguida y atenta.'],
             ['Somatotipo', POR], ['Lenguaje de formas', POR], ['Silueta', POR], ['Paleta', POR],
@@ -263,7 +261,7 @@
           ['Duración media de plano', 'Comparada con la continuidad clásica y la intensificada.']]) }),
         bl('Texto', { etiqueta: 'Con «El bosque cambia»', parrafos: ['Ensayo de Ámbar: por producir. Cada viñeta ya trae su indicación de actuación desde el desglose.'] }),
         acc(['Abrir la sala de ensayo', 'Aprobar la actuación'])] },
-      '02': { intro: 'El rodaje tiene dos pantallas: arriba el set visto desde fuera, abajo lo que ve la cámara. La cámara se programa y repite su recorrido.', bloques: [
+      '02': { intro: 'La puesta en escena se arma en Rodaje, con dos pantallas: arriba el set visto desde fuera, abajo lo que ve la cámara. La cámara se programa y repite su recorrido.', bloques: [
         bl('Campos', { etiqueta: 'El visor', ancho: '420px', items: kv([
           ['Set', 'Visto desde arriba, en líneas.'], ['Cámara', 'Programable; repite el mismo recorrido en cada pasada.'], ['Luces', 'Colocadas por intención dramática.']]) }),
         bl('Campos', { etiqueta: 'Ficha de toma aprobada', ancho: '420px', items: kv([
@@ -329,6 +327,8 @@
     var dis = {
       '01': { intro: 'Tu casa productora firma la obra. Tiene nombre, ident y los tres productos del curso.', bloques: [
         bl('Campos', { etiqueta: 'Tu casa productora', ancho: '420px', items: kv([['Nombre', POR], ['Ident', 'El de CineIAStudio, como ejemplo.']]) }),
+        bl('Galeria', { etiqueta: 'Antecedente · Star Film', ancho: '420px', items: [
+          img('portada_v3.webp', 'Georges Méliès presenta su Luna mientras sus ayudantes guardan películas de Star Film en cajas rumbo a París, Nueva York, Londres, Barcelona y México, dibujo a lápiz sepia', 'Georges Méliès fundó Star Film y ponía su estrella en cada película para que nadie se la adueñara.')] }),
         bl('Lista', { etiqueta: 'Los tres productos', ancho: '360px', items: [{ n: '1', t: 'Videoclip', v: '«El bosque cambia».' }, { n: '2', t: 'Comercial', v: POR }, { n: '3', t: 'Corto final', v: POR }] }),
         acc(['Diseñar mi ident', 'Aprobar'])] },
       '02': { intro: 'Las viñetas se diagraman como cómic según lo que piden: acción, drama o comedia.', bloques: [

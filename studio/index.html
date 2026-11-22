@@ -22,27 +22,10 @@ button{font:inherit;cursor:pointer}
 <div style="width: 100%; min-height: 1000px; background: #0A0B22; overflow: hidden">
 
 <sc-if value="{{esTapa}}" hint-placeholder-val="{{true}}">
-<div class="pagina" style="min-height: 1000px; background: #0A0B22; color: #F3EBDD; font-family: Inter, system-ui, sans-serif; display: flex; flex-direction: column">
-<header style="display: flex; align-items: center; justify-content: space-between; padding: 22px 56px; border-bottom: 1px solid #23264A">
-<a href="../" aria-label="Volver a la página de inicio" style="display: block"><img src="../assets/img/logo.jpg" alt="CineIA Studio" style="height: 52px; width: auto; display: block; mix-blend-mode: screen"></a>
-<span style="font-family: 'JetBrains Mono', monospace; font-size: 13px; letter-spacing: 0.08em; color: #ABA6C8">EDINBA · 2026</span>
-</header>
-<div style="flex: 1 1 auto; display: flex; flex-wrap: wrap; align-items: center; gap: 24px; padding: 40px 56px 64px">
-<div style="flex: 1 1 520px; min-width: 0">
-<p style="margin: 0 0 28px; font-family: 'JetBrains Mono', monospace; font-size: 13px; letter-spacing: 0.16em; color: #E9A23B">TALLER DE CREACIÓN AUDIOVISUAL CON IA</p>
-<h1 style="margin: 0; font-family: Cambria, Caladea, Georgia, serif; font-weight: 400; font-size: 84px; line-height: 86px; letter-spacing: -0.015em; color: #F3EBDD">Del impulso narrativo a una obra audiovisual <span style="color: #E9A23B; font-style: italic">trazable.</span></h1>
-
-</div>
-<figure style="flex: 1 1 560px; min-width: 0; margin: 0">
-<div role="button" tabindex="0" aria-label="Abrir el libro" onClick="{{abrir}}" onMouseMove="{{mover}}" onMouseLeave="{{salir}}" style="position: relative; aspect-ratio: 16 / 10; cursor: pointer; overflow: hidden; border-radius: 4px; border: 1px solid #2E3560; box-shadow: 0 30px 70px rgba(0,0,0,0.6); ">
-<img src="../assets/img/e1.jpg" alt="" aria-hidden="true" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: grayscale(1) contrast(1.35) brightness(1.05) sepia(0.15)">
-<img src="../assets/img/e1.jpg" alt="El nido de las ardillas al amanecer: al pasar el cursor, el boceto en grafito se llena de color" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; -webkit-mask-image: var(--mascara); mask-image: var(--mascara)">
-<div style="position: absolute; left: 0; right: 0; bottom: 0; padding: 14px 18px; background: linear-gradient(0deg, rgba(10,11,34,0.85), rgba(10,11,34,0)); display: flex; justify-content: space-between; align-items: flex-end; gap: 12px">
-<span style="font-family: Cambria, Caladea, Georgia, serif; font-style: italic; font-size: 18px; color: #E7DFCF">intención / forma / huella</span>
-
-</div>
-</div>
-</figure>
+<div class="pagina" style="min-height: 1000px; background: radial-gradient(ellipse at 50% 42%, #16161C 0%, #0B0B0E 62%, #050507 100%); color: #EDE3CC; display: flex; align-items: center; justify-content: center; padding: 48px 24px; box-sizing: border-box">
+<div style="position: relative; width: min(100%, 620px); aspect-ratio: 3 / 4; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 56px; border: 1px solid #3A3325; outline: 1px solid #1E1B15; outline-offset: 10px; box-shadow: 0 40px 90px rgba(0,0,0,0.7), inset 0 0 80px rgba(0,0,0,0.6); background: linear-gradient(160deg, #141317 0%, #0D0D10 55%, #09090B 100%)">
+<h1 style="margin: 0; font-family: Cambria, Caladea, Georgia, serif; font-weight: 400; font-variant: small-caps; font-size: clamp(44px, 8vw, 76px); letter-spacing: 0.06em; line-height: 1; color: #E2D3AE; text-align: center">CineIA Studio</h1>
+<button type="button" onClick="{{abrir}}" style="min-height: 48px; padding: 0 34px; background: transparent; color: #E2D3AE; border: 1px solid #8B6914; border-radius: 2px; font-family: Cambria, Caladea, Georgia, serif; font-size: 18px; letter-spacing: 0.24em; text-transform: uppercase; cursor: pointer">Abrir</button>
 </div>
 </div>
 </sc-if>
@@ -50,10 +33,10 @@ button{font:inherit;cursor:pointer}
 
 
 <sc-if value="{{esCapGen}}" hint-placeholder-val="{{false}}">
-<div class="pagina" style="min-height: 1000px; background: #0F1430; color: #F3EBDD; font-family: Inter, system-ui, sans-serif; display: flex; flex-direction: column">
-<header style="display: flex; align-items: center; justify-content: space-between; padding: 22px 56px; border-bottom: 1px solid #262C52">
-<button type="button" onClick="{{aTapa}}" style="min-height: 44px; padding: 0 4px; background: transparent; border: 0; color: #ABA6C8; font-family: 'JetBrains Mono', monospace; font-size: 13px; letter-spacing: 0.08em">←  Tapa</button>
-<span style="font-family: 'JetBrains Mono', monospace; font-size: 13px; letter-spacing: 0.16em; color: #ABA6C8">{{cap.contador}}</span>
+<div class="pagina" style="min-height: 1000px; background: #1F3A5F; color: #F3EBDD; font-family: Inter, system-ui, sans-serif; display: flex; flex-direction: column">
+<header style="display: flex; align-items: center; justify-content: space-between; padding: 22px 56px; border-bottom: 1px solid rgba(255,255,255,0.16)">
+<button type="button" onClick="{{aTapa}}" style="min-height: 44px; padding: 0 4px; background: transparent; border: 0; color: #D3DCE9; font-family: 'JetBrains Mono', monospace; font-size: 13px; letter-spacing: 0.08em">←  Tapa</button>
+<span style="font-family: 'JetBrains Mono', monospace; font-size: 13px; letter-spacing: 0.16em; color: #D3DCE9">{{cap.contador}}</span>
 </header>
 <div style="flex: 1 1 auto; display: flex; align-items: center; justify-content: center; padding: 36px 40px 44px">
 <button type="button" onClick="{{entrar}}" onMouseMove="{{mover}}" onMouseLeave="{{salir}}" aria-label="{{cap.aria}}" style="position: relative; display: block; width: min(100%, 1240px); aspect-ratio: 1600 / 898; padding: 0; border: 0; background: #F3EDE0; overflow: hidden; cursor: pointer; box-shadow: 0 34px 80px rgba(0,0,0,0.6)">
@@ -70,7 +53,7 @@ button{font:inherit;cursor:pointer}
 <div class="pagina" style="min-height: 1000px; background: #26282C; font-family: Inter, system-ui, sans-serif; font-size: 15px; color: #1D1C1A; display: flex; flex-direction: column">
 
 <header style="display: flex; flex-wrap: wrap; align-items: center; gap: 16px; padding: 10px 20px; color: #ECE7DC">
-<button type="button" onClick="{{aCapitulo}}" style="min-height: 44px; background: transparent; color: #ECE7DC; border: 1px solid #6A6D75; border-radius: 6px; padding: 0 14px">←  Portada del capítulo</button>
+<button type="button" onClick="{{aCapitulo}}" style="min-height: 44px; background: transparent; color: #ECE7DC; border: 1px solid #6A6D75; border-radius: 6px; padding: 0 14px">←  Portada del Espacio</button>
 <img src="../assets/img/logo.jpg" alt="CineIA Studio" style="height: 34px; width: auto; display: block; mix-blend-mode: screen">
 <span style="color: #ABA597">·</span>
 <span style="font-family: Cambria, Caladea, Georgia, serif; font-size: 17px; color: #F3EEE3">El bosque cambia</span>
@@ -81,7 +64,7 @@ button{font:inherit;cursor:pointer}
 </header>
 
 <div style="display: flex; flex-wrap: wrap; flex: 1 1 auto">
-<aside style="flex: 0 0 216px; background: #55575D; display: flex; flex-direction: column; padding: 14px 0" aria-label="Pasos del capítulo">
+<aside style="flex: 0 0 216px; background: #55575D; display: flex; flex-direction: column; padding: 14px 0" aria-label="Secciones del Espacio">
 <sc-for list="{{fase.pasos}}" as="p" hint-placeholder-count="9">
 <sc-if value="{{p.active}}" hint-placeholder-val="{{false}}">
 <button type="button" onClick="{{p.ir}}" aria-current="page" style="width: 100%; height: 64px; box-sizing: border-box; display: flex; align-items: center; gap: 12px; padding: 0 16px; background: #F5EFE0; color: #1F3A5F; border: 0; text-align: left; font: inherit; cursor: pointer">
@@ -99,7 +82,7 @@ button{font:inherit;cursor:pointer}
 </aside>
 
 <div style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column">
-<nav style="display: flex; flex-wrap: wrap; gap: 4px; padding: 0 20px; align-items: flex-end" aria-label="Capítulos">
+<nav style="display: flex; flex-wrap: wrap; gap: 4px; padding: 0 20px; align-items: flex-end" aria-label="Espacios">
 <sc-for list="{{pestanas}}" as="t" hint-placeholder-count="5">
 <sc-if value="{{t.active}}" hint-placeholder-val="{{false}}">
 <button type="button" onClick="{{t.ir}}" style="background: #F5EFE0; color: #1F3A5F; border: 0; border-radius: 14px 14px 0 0; padding: 13px 28px 11px; font-size: 14px; font-weight: 600; letter-spacing: 0.18em; text-transform: uppercase">{{t.label}}</button>
@@ -319,7 +302,7 @@ button{font:inherit;cursor:pointer}
 <a href="{{fase.extraUrl}}" style="color: #F6F1E6; font-weight: 600">{{fase.extraTexto}}</a>
 </div>
 <div style="display: flex; flex-direction: column; gap: 14px; align-items: flex-start">
-<span style="font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; color: #E6D3A3">Para pasar al siguiente capítulo</span>
+<span style="font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; color: #E6D3A3">Siguiente paso recomendado</span>
 <span style="font-size: 14px; line-height: 22px; color: #D9E2EE">{{fase.prueba}}</span>
 <button type="button" onClick="{{empezar}}" style="min-height: 48px; display: inline-flex; align-items: center; background: #D6B160; color: #17181B; border: 0; border-radius: 6px; padding: 0 22px; font: inherit; font-weight: 600; cursor: pointer">{{fase.empezar}}</button>
 </div>
@@ -370,22 +353,22 @@ renderVals: function () {
         pasos: mk([['00', 'Portada', 'video, libro, enlaces'], ['01', 'Idea', 'aprobado'], ['02', 'Historia', 'aprobado'], ['03', 'Canción', 'aprobado'],
           ['04', 'Guion y desglose', 'aprobado'], ['05', 'Bocetos de línea', '45 de 72'], ['06', 'Animatic', 'pendiente'],
           ['07', 'Personajes y escenarios', 'pendiente'], ['08', 'Guion técnico', 'pendiente']]),
-        capitulos: ['Cap. 7 · Observar no es mirar', 'Cap. 10 · Narrar, sentir y justificar', 'Cap. 11 · De la ilusión de vida al mundo justificable', 'Cap. 16 · La Base Olvera'],
+        capitulos: ['Cap. 3 · Las inteligencias del observador', 'Cap. 6 · Historia y personajes', 'Cap. 8 · El bosque cambia', 'Cap. 9 · Base Olvera e imagen generada'],
         verNota: 'Narrativa: cómo se construye una historia que se entiende sin palabras.',
         extraUrl: 'https://www.khanacademy.org/computing/pixar/storytelling', extraTexto: 'Pixar in a Box · El arte de contar historias',
         galeriaTitulo: 'De tu obra · bocetos de línea',
         galeria: [g('f0c2dd45f16ed854dee5d441e8572729', 'Boceto: ardillas encerradas en un corral de troncos, visto desde arriba', 'El encierro'),
           g('67a590ce696bbb3a956ddc42d36fdc93', 'Boceto: luciérnagas trazando caminos de luz en la noche', 'Las luciérnagas'),
-          g('b44320f3738f784b419f0f22381785db', 'Boceto: ardillas en la orilla mientras otras cruzan el río', 'El cruce del río'),
-          g('b1bea4c0724977c7c35a9017d9474108', 'Boceto: pequeñas figuras avanzan por un claro entre pinos, de noche', 'El éxodo')],
+          g('b058.jpg', 'Boceto: tortugas en el río de noche, entre luciérnagas, listas para el cruce', 'El cruce del río'),
+          g('b052.jpg', 'Boceto: las ardillas corren de noche bajo la luna llena', 'El éxodo')],
         prueba: 'Otra persona cuenta la historia viendo solo el animatic.', empezar: 'Empezar: 01 · Idea'
       },
       pro: {
         titulo: 'Producción', lema: 'Aquí se hace lo que se queda en la obra.',
         poster: '../assets/img/cable.jpg', posterAlt: 'Ámbar corre sobre un cable de luz sobre los tejados, dibujada a lápiz',
         videoTitulo: 'Videolección · Eduardo explica la Producción',
-        pasos: mk([['00', 'Portada', 'video, libro, enlaces'], ['01', 'Sala de ensayo', 'pendiente'], ['02', 'Rodaje', 'pendiente'], ['03', 'Cuadros a color', 'pendiente'], ['04', 'Video por toma', 'pendiente']]),
-        capitulos: ['Cap. 12 · Principios de dirección con IA', 'Cap. 14 · Protocolos para creación audiovisual con IA', 'Cap. 17 · Estética de la imagen generada', 'Cap. 20 · Estética de la imperfección y la huella humana'],
+        pasos: mk([['00', 'Portada', 'video, libro, enlaces'], ['01', 'Sala de ensayo', 'pendiente'], ['02', 'Puesta en escena', 'pendiente'], ['03', 'Cuadros a color', 'pendiente'], ['04', 'Video por toma', 'pendiente']]),
+        capitulos: ['Cap. 1 · Reynaud, Méliès y Cohl', 'Cap. 5 · Principios y recomendaciones', 'Cap. 7 · Lenguaje del cine y flujo', 'Cap. 9 · Base Olvera e imagen generada'],
         verNota: 'Actuación: grandes interpretaciones, duelos actorales y escenas en una sola toma.',
         extraUrl: 'https://www.khanacademy.org/computing/pixar', extraTexto: 'Pixar in a Box · animación y cámara virtual',
         galeriaTitulo: 'De tu obra · hoja modelo y escenarios',
@@ -400,7 +383,7 @@ renderVals: function () {
         poster: '../assets/img/e5.jpg', posterAlt: 'Remanso del río de noche, con luna llena y niebla',
         videoTitulo: 'Videolección · Eduardo explica la Postproducción',
         pasos: mk([['00', 'Portada', 'video, libro, enlaces'], ['01', 'Voces', 'pendiente'], ['02', 'Sonido y silencio', 'pendiente'], ['03', 'Música', 'pendiente'], ['04', 'Montaje', 'pendiente'], ['05', 'Color y máster', 'pendiente']]),
-        capitulos: ['Cap. 18 · Estética del sonido y del silencio', 'Cap. 19 · Estética del tiempo y del montaje'],
+        capitulos: ['Cap. 10 · Sonido, tiempo y huella', 'Cap. 9 · Base Olvera e imagen generada'],
         verNota: 'Montaje y sonido: cómo el corte y el silencio cambian lo que sentimos.',
         extraUrl: 'https://www.khanacademy.org/computing/pixar', extraTexto: 'Pixar in a Box · sonido y efectos',
         galeriaTitulo: 'De tu obra · escenas que piden sonido',
@@ -415,12 +398,12 @@ renderVals: function () {
         poster: '../assets/img/b023.jpg', posterAlt: 'Boceto: una fila de ardillas avanza frente a los jaguares bajo rayos de sol',
         videoTitulo: 'Videolección · Eduardo explica la Evaluación',
         pasos: mk([['00', 'Portada', 'video, libro, enlaces'], ['01', 'Prueba con público', 'pendiente'], ['02', 'Qué te dejó', 'pendiente'], ['03', 'Reporte de decisiones', 'pendiente']]),
-        capitulos: ['Cap. 13 · Un sistema de compuertas', 'Cap. 21 · Pedagogía del Observador Audiovisual', 'Cap. 24 · Ética de la dirección audiovisual con IA'],
+        capitulos: ['Cap. 12 · Pedagogía, práctica y futuro', 'Cap. 11 · Ética de la aparición', 'Cap. 4 · Estética, ética y signos'],
         verNota: 'Análisis: cómo leer lo que una película provoca en su público.',
         extraUrl: 'https://www.youtube.com/@CinePrimee/featured', extraTexto: 'CinePrime · análisis de escenas',
         galeriaTitulo: 'De tu obra · personajes que cambian',
         galeria: [g('8cf0a4b9554a08a54b5bfbf6f96fd905', 'Hoja modelo de Junco, el castor de gorra roja, en cuatro vistas', 'Hoja modelo de personaje'),
-          g('b44320f3738f784b419f0f22381785db', 'Boceto: ardillas en la orilla mientras otras cruzan el río', 'Quien mira y quien cruza'),
+          g('b023.jpg', 'Boceto: una fila de ardillas avanza frente a los jaguares bajo rayos de sol', 'Frente a los jaguares'),
           g('e1cbe6b5f6901e3ba99e36a8ee12f021', 'Boceto sepia del Gran Árbol con figuras que caminan hacia él', 'La llegada'),
           g('58308ddc4506f781c650717fcd873a21', 'El Gran Árbol en un valle al amanecer', 'Lo que queda')],
         prueba: 'Cada decisión tiene su registro.', empezar: 'Empezar: 01 · Prueba con público'
@@ -430,7 +413,7 @@ renderVals: function () {
         poster: '../assets/img/e7.jpg', posterAlt: 'El Gran Árbol en un valle al amanecer',
         videoTitulo: 'Videolección · Eduardo explica la Distribución',
         pasos: mk([['00', 'Portada', 'video, libro, enlaces'], ['01', 'Tu casa productora', 'pendiente'], ['02', 'Cómic en PDF', 'pendiente'], ['03', 'Cómic animado', 'pendiente'], ['04', 'Publicación', 'pendiente'], ['05', 'Pieza puente', 'pendiente']]),
-        capitulos: ['Cap. 6 · Del punctum al scroll', 'Cap. 23 · Implementación profesional', 'Cap. 25 · El futuro del Observador Audiovisual'],
+        capitulos: ['Cap. 1 · Reynaud, Méliès y Cohl', 'Cap. 2 · De la rampa al scroll', 'Cap. 12 · Pedagogía, práctica y futuro', 'Cap. 13 · Manifiesto y carta'],
         verNota: 'Difusión: cómo llega una obra a su público.',
         extraUrl: 'https://www.youtube.com/@CinePrimee/featured', extraTexto: 'CinePrime · el canal',
         galeriaTitulo: 'De tu obra · el ident de tu casa productora',
@@ -441,27 +424,24 @@ renderVals: function () {
         prueba: 'La obra llega a quien estaba pensada.', empezar: 'Empezar: 01 · Tu casa productora'
       }
     };
-    const COR = '../assets/img/corredor_tira.webp', JAB = '../assets/img/jabali_tira.webp', GAL = '../assets/img/galope_tira.webp';
     const capa = (src, x, y, w, h, dur, fase, px, py, n = 8, clase) => ({ src, x, y, w, h, dur, delay: -(fase / n) * dur, px, py, clase: clase || 'cuadros' + n, bs: n * 100 });
     const caps = {
-      pre: { contador: 'CAPÍTULO I DE V', romano: 'I', titulo: 'Preproducción', verbo: 'IMAGINAR',
-        frase: 'En las ánforas panatenaicas, hace unos 2 500 años, los pintores griegos pusieron corredores en fila, cada uno en otro momento del paso, como cuadros de una misma carrera. Preproducir es imaginar el movimiento antes de que exista.',
-        aria: 'Abrir el capítulo I, Preproducción', imagen: '../assets/img/portada_i2.webp', mapa: '../assets/img/portada_i2_mapa.webp', anim: 'pre', video: '',
-        capas: [capa(COR, 0.625, 14.254, 32.5625, 50.11, 0.62, 0, 3.0, 1.8), capa(COR, 9.375, 12.695, 32.5625, 50.11, 0.62, 3, 3.1, 1.9), capa(COR, 18.125, 13.808, 32.5625, 50.11, 0.62, 6, 3.2, 1.9),
-          capa(COR, 26.875, 12.249, 32.5625, 50.11, 0.62, 1, 3.3, 2.0), capa(COR, 35.625, 13.363, 32.5625, 50.11, 0.62, 4, 3.4, 2.0), capa(JAB, 55, 23.942, 44.125, 41.537, 0.5, 0, 2.6, 1.8)],
-        alt: 'Cinco corredores al estilo de las ánforas panatenaicas persiguen a un jabalí, dibujo a lápiz sepia' },
-      pro: { contador: 'CAPÍTULO II DE V', romano: 'II', titulo: 'Producción', verbo: 'PRODUCIR', fondo: '../assets/img/cable.jpg',
-        frase: 'En 1878, Eadweard Muybridge fotografió a un caballo al galope cuadro por cuadro y mostró que hay un instante en que las cuatro patas quedan en el aire. Producir es hacer cada cuadro para que el movimiento exista.',
-        aria: 'Abrir el capítulo II, Producción', imagen: '../assets/img/portada_ii2.webp', mapa: '../assets/img/portada_ii2_mapa.webp', anim: 'pro', video: '', capas: [capa(GAL, 40.625, 10.58, 50, 59.91, 0.56, 0, 2.6, 1.4)], alt: 'Un caballo con su jinete sale al galope de la tira de un zoótropo, dibujo a lápiz sepia', pie: 'Disco de ilusión óptica con Ámbar, homenaje a los juguetes de movimiento que llevaron al teatro óptico de Reynaud.' },
-      post: { contador: 'CAPÍTULO III DE V', romano: 'III', titulo: 'Postproducción', verbo: 'INTEGRAR', fondo: '../assets/img/b052.jpg',
-        frase: 'En 1892, en el Museo Grévin de París, Émile Reynaud proyectó sus Pantomimas luminosas con la música que Gaston Paulin compuso para ellas. Integrar es eso: que la imagen y el sonido respiren juntos.',
-        aria: 'Abrir el capítulo III, Postproducción', imagen: '../assets/img/portada_iii3.webp', mapa: '../assets/img/portada_iii3_mapa.webp', anim: 'post', video: '', capas: [capa('../assets/img/pelicula_tira.webp', 70, 3.452, 28.625, 46.437, 1.6, 0, -2.09, -0.83), capa('../assets/img/notas_tira.webp', 1.875, 3.341, 51.25, 21.57, 1.6, 0, -0.55, -0.83), capa('../assets/img/paulin_tira.webp', 1.875, 33.185, 21.375, 36.414, 1.6, 0, 0.66, 0.25)], alt: 'Gaston Paulin toca el piano mientras Émile Reynaud mueve su Teatro Óptico y en la pantalla Pierrot le da una serenata con mandolina a Colombina, que baila, dibujo a lápiz sepia', pie: 'El remanso de noche. Lámina de escenario de «El bosque cambia».' },
-      eva: { contador: 'CAPÍTULO IV DE V', romano: 'IV', titulo: 'Evaluación', verbo: 'MIRAR', fondo: '../assets/img/b032.jpg',
+      pre: { contador: 'ESPACIO I DE V', romano: 'I', titulo: 'Preproducción', verbo: 'IMAGINAR',
+        frase: 'En la cueva de Chauvet, hace más de 30 000 años, alguien pintó un bisonte con ocho patas a la luz de una antorcha; el prehistoriador Marc Azéma ve en esos trazos el movimiento descompuesto. Preproducir es imaginar el movimiento antes de que exista.',
+        aria: 'Abrir el Espacio I, Preproducción', imagen: '../assets/img/portada_i3.webp', mapa: '../assets/img/portada_i3_mapa.webp', anim: 'pre', video: '', capas: [],
+        alt: 'Un pintor de la Edad de Piedra, con una antorcha en alto, pinta en la pared de la cueva un bisonte que corre con ocho patas, dibujo a lápiz sepia con ocre' },
+      pro: { contador: 'ESPACIO II DE V', romano: 'II', titulo: 'Producción', verbo: 'PRODUCIR', fondo: '../assets/img/cable.jpg',
+        frase: 'En 1892, en el Museo Grévin de París, Émile Reynaud proyectó sus Pantomimas luminosas: cientos de cuadros pintados a mano, uno por uno, sobre una banda larga y flexible, con la música que Gaston Paulin compuso para ellas. Producir es hacer cada cuadro para que el movimiento exista.',
+        aria: 'Abrir el Espacio II, Producción', imagen: '../assets/img/portada_ii4.webp', mapa: '../assets/img/portada_ii4_mapa.webp', anim: 'pro', video: '', capas: [capa('../assets/img/pelicula_tira.webp', 70, 3.452, 28.625, 46.437, 1.6, 0, -2.09, -0.83), capa('../assets/img/notas_tira.webp', 1.875, 3.341, 51.25, 21.57, 1.6, 0, -0.55, -0.83), capa('../assets/img/paulin_tira.webp', 1.875, 33.185, 21.375, 36.414, 1.6, 0, 0.66, 0.25)], alt: 'Gaston Paulin toca el piano mientras Émile Reynaud mueve su Teatro Óptico y en la pantalla Pierrot le da una serenata con mandolina a Colombina, que baila, dibujo a lápiz sepia', pie: 'Disco de ilusión óptica con Ámbar, homenaje a los juguetes de movimiento que llevaron al teatro óptico de Reynaud.' },
+      post: { contador: 'ESPACIO III DE V', romano: 'III', titulo: 'Postproducción', verbo: 'INTEGRAR', fondo: '../assets/img/b052.jpg',
+        frase: 'En 1937, el corto The Old Mill estrenó la cámara multiplano que William Garity construyó en el estudio de Walt Disney: varios vidrios pintados, uno sobre otro, que se mueven a distinta velocidad frente a la cámara para dar profundidad a un dibujo plano. Postproducir es integrar las capas, imagen, sonido y tiempo, hasta que respiren juntas.',
+        aria: 'Abrir el Espacio III, Postproducción', imagen: '../assets/img/portada_iii4.webp', mapa: '../assets/img/portada_iii4_mapa.webp', anim: 'post', video: '', capas: [], alt: 'Un camarógrafo de los años treinta mira por el visor en lo alto de una escalera y una asistente desliza un vidrio pintado en una cámara multiplano de madera y metal, con capas de un bosque y un amanecer, dibujo a lápiz sepia', pie: 'El remanso de noche. Lámina de escenario de «El bosque cambia».' },
+      eva: { contador: 'ESPACIO IV DE V', romano: 'IV', titulo: 'Evaluación', verbo: 'MIRAR', fondo: '../assets/img/b032.jpg',
         frase: 'En diciembre de 1895, en el sótano del Grand Café de París, los hermanos Lumière proyectaron por primera vez ante un público que pagó su entrada. El cine empezó a existir cuando alguien lo miró.',
-        aria: 'Abrir el capítulo IV, Evaluación', imagen: '../assets/img/portada_iv_video_poster.webp', mapa: '', anim: '', capas: [], video: '../assets/img/portada_iv_video.mp4', banda: '../assets/img/portada_iv_banda.webp', bandaAlto: 25.5, alt: 'El público de una función de cine se sobresalta y la mirada entra a la pantalla hasta que la locomotora llena todo el cuadro, dibujo a lápiz sepia animado', pie: 'Quien mira y quien cruza. Boceto de «El bosque cambia».' },
-      dis: { contador: 'CAPÍTULO V DE V', romano: 'V', titulo: 'Distribución', verbo: 'EXHIBIR', fondo: '../assets/img/e7.jpg',
+        aria: 'Abrir el Espacio IV, Evaluación', imagen: '../assets/img/portada_iv_video_poster.webp', mapa: '', anim: '', capas: [], video: '../assets/img/portada_iv_video.mp4', banda: '../assets/img/portada_iv_banda.webp', bandaAlto: 25.5, alt: 'El público de una función de cine se sobresalta y la mirada entra a la pantalla hasta que la locomotora llena todo el cuadro, dibujo a lápiz sepia animado', pie: 'Quien mira y quien cruza. Boceto de «El bosque cambia».' },
+      dis: { contador: 'ESPACIO V DE V', romano: 'V', titulo: 'Distribución', verbo: 'EXHIBIR', fondo: '../assets/img/e7.jpg',
         frase: 'Georges Méliès fundó su propia casa productora, Star Film, y ponía su estrella en las películas para que nadie se las adueñara. La última portada de este libro es tuya: tu casa productora firma la obra y la entrega a quien la estaba esperando.',
-        aria: 'Abrir el capítulo V, Distribución', imagen: '../assets/img/portada_v3.webp', mapa: '../assets/img/portada_v3_mapa.webp', anim: 'dis', video: '', capas: [capa('../assets/img/melies_final.webp', 14.373, 5.657, 30.558, 82.762, 3.625, 0, 1.52, 0.36, 6, 'melies6'), capa('../assets/img/v_oclusor.webp', 5.625, 31.737, 40.625, 44.321, 1, 0, 1.92, 1.17, 1)], alt: 'Georges Méliès grita «¡acción!» al camarógrafo, voltea y presenta con el brazo su Luna con la cápsula en el ojo, mientras sus ayudantes guardan películas de Star Film en cajas rumbo a París, Nueva York, Londres, Barcelona y México, dibujo a lápiz sepia', pie: 'Ejemplo: el ident de CineIAStudio. Aquí irá el de tu casa productora.' }
+        aria: 'Abrir el Espacio V, Distribución', imagen: '../assets/img/portada_v4.webp', mapa: '../assets/img/portada_v4_mapa.webp', anim: 'dis', video: '', capas: [capa('../assets/img/ident_salto_tira.webp', 42.125, 10.022, 20, 26.726, 0.8, 0, -3.15, -1.57), capa('../assets/img/ident_texto.webp', 40.875, 37.416, 22.5, 11.024, 1, 0, -2.8, -3.81, 1)], alt: 'Sala de cine de principios del siglo XX vista desde las butacas, con el telón recogido, el haz del proyector y un acomodador con linterna; en la pantalla, el ident de CineIA Studio con la ardilla que salta, dibujo a lápiz sepia', pie: 'Ejemplo: el ident de CineIAStudio. Aquí irá el de tu casa productora.' }
     };
     const etiquetas = [['pre', 'I · Preproducción'], ['pro', 'II · Producción'], ['post', 'III · Postproducción'], ['eva', 'IV · Evaluación'], ['dis', 'V · Distribución']];
     const pestanas = etiquetas.map(([id, label]) => ({ label, active: id === f, idle: id !== f, ir: () => this.setState({ vista: 'cap', fase: id, paso: '00', r: 0 }) }));
@@ -472,7 +452,7 @@ renderVals: function () {
     const paso = Object.assign({ n: actual.n, name: actual.name, state: actual.state }, datos || {
       intro: 'Esta sección se arma después. Aquí aparecerá lo que pide este paso, lo que propone la IA y el registro de tus decisiones.',
       bloques: [{ esTexto: true, base: '100%', etiqueta: 'En construcción', parrafos: ['Primero cerramos la interfaz de Preproducción; luego seguimos con este capítulo.'] }] });
-    paso.antes = ix > 0 ? lista[ix - 1].n + ' · ' + lista[ix - 1].name : 'Portada del capítulo';
+    paso.antes = ix > 0 ? lista[ix - 1].n + ' · ' + lista[ix - 1].name : 'Portada del Espacio';
     paso.hayDespues = ix < lista.length - 1; paso.despues = paso.hayDespues ? lista[ix + 1].n + ' · ' + lista[ix + 1].name : '';
     return {
       esTapa: v === 'tapa', esCapGen: v === 'cap', esInterior: v === 'int',

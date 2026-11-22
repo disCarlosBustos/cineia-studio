@@ -9,7 +9,7 @@ Autor: Carlos Eduardo Bustos Hernández · Escuela de Diseño del Instituto Naci
 | Ruta | Qué es |
 |---|---|
 | `index.html` | Página de presentación: método, los cinco Espacios, la obra de ejemplo, biblioteca y origen. Su botón principal lleva al estudio. |
-| `studio/` | El libro de CineIA Studio: tapa, portadas de los cinco capítulos (Preproducción, Producción, Postproducción, Evaluación, Distribución) y el interior de cada uno. |
+| `studio/` | El libro de CineIA Studio: tapa, portadas de los cinco Espacios (Preproducción, Producción, Postproducción, Evaluación, Distribución) y el interior de cada uno. |
 | `studio/piloto01/` | Prueba piloto 01 (19 de noviembre de 2026), congelada: las 25 secciones llenas con «El bosque cambia», con sus subtítulos (`bosque-cambia.srt`) y su lista de edición (`bosque-cambia.edl`). |
 | `assets/img/` | Imágenes: bocetos, láminas de escenario, hojas modelo y capas de las portadas. |
 | `assets/js/dc-mini.js` | Intérprete mínimo de las plantillas del libro. |
@@ -25,7 +25,13 @@ Es un sitio estático: no necesita instalar nada. Se publica con GitHub Pages de
 - Que los estados (aprobado, pendiente, 45 de 72) salgan de los datos de la obra y no de texto fijo.
 - Activar los botones de acción, la traza de decisiones y el módulo de cámara.
 
-Las cinco portadas de capítulo ya están animadas: I, II, III y V por capas sobre un mapa de profundidad, y IV con video.
+Las cinco portadas de los Espacios están animadas: I, II, III y V sobre un mapa de profundidad, con capas o luz propia, y IV con video. Desde el 22 de noviembre de 2026:
+
+- I · Preproducción: el pintor de la cueva y el bisonte de ocho patas (Chauvet), con la llama que se mece y la luz de la antorcha que parpadea.
+- II · Producción: Reynaud y Paulin en el Museo Grévin (1892).
+- III · Postproducción: la cámara multiplano (1937), con los vidrios que se deslizan a distinta velocidad.
+- IV · Evaluación: la función de los Lumière (1895).
+- V · Distribución: plantilla de casa productora; en la pantalla, el ident de CineIAStudio como ejemplo. Méliès y Star Film quedan como antecedente en la sección 01.
 
 ## Nota de uso de IA
 

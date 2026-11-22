@@ -10,16 +10,16 @@
 (function () {
   // Movimiento propio de cada portada (unidades: fracción del ancho / alto)
   var ANIM = {
-    // I · el fondo con volumen y las ramas al viento; corredores y jabalí corren aparte, en sus tiras de 8 cuadros
-    pre: { banda: 690 / 898, foco: 0.30, fuerza: [0.030, 0.020], g: [0.004, 0.002, 3.2], b: [0, 0, 1, 0], c: [0.5, 0.5] },
-    // II · el fondo con volumen; el caballo galopa aparte, en su tira de 8 cuadros
-    pro: { banda: 685 / 898, foco: 0.30, fuerza: [0.030, 0.020], g: [0, 0, 1], b: [0, 0, 1, 0], c: [0.5, 0.5] },
-    // III · el fondo con volumen; Paulin, las notas y la película de Pierrot corren aparte en sus tiras
-    post: { banda: 683 / 898, foco: 0.30, fuerza: [0.028, 0.018], g: [0, 0, 1], b: [0, 0, 1, 0], c: [0.5, 0.5] },
+    // I · el pintor de la cueva con relieve; la llama y el humo se mecen; la luz de la antorcha parpadea sobre la pared (b, modo 2)
+    pre: { banda: 684 / 898, foco: 0.32, fuerza: [0.028, 0.018], g: [0.003, 0.004, 1.1], b: [0.07, 0, 1, 2], c: [0.5, 0.5] },
+    // II · el fondo con volumen; Paulin, las notas y la película de Pierrot corren aparte en sus tiras
+    pro: { banda: 683 / 898, foco: 0.30, fuerza: [0.028, 0.018], g: [0, 0, 1], b: [0, 0, 1, 0], c: [0.5, 0.5] },
+    // III · cámara multiplano: el vidrio del frente (g) se desliza y el del medio (b) lo sigue más despacio
+    post: { banda: 683 / 898, foco: 0.34, fuerza: [0.028, 0.018], g: [0.005, 0, 7], b: [0.0022, 0, 7, 0], c: [0.5, 0.5] },
     // IV · el fondo con volumen; la película del tren corre aparte, recortada a la pantalla
     eva: { banda: 683 / 898, foco: 0.30, fuerza: [0.028, 0.018], g: [0, 0, 1], b: [0, 0, 1, 0], c: [0.5, 0.5] },
-    // V · Méliès va aparte en su tira (8 poses con tiempo de animación); la Luna se acerca
-    dis: { banda: 683 / 898, foco: 0.30, fuerza: [0.030, 0.020], g: [0, 0, 1], b: [0.075, 0, 4.4, 1], c: [1222 / 1600, 158 / 898] }
+    // V · plantilla de la casa productora: el ident salta en la pantalla (capas aparte); la luz del proyector parpadea (b, modo 2)
+    dis: { banda: 683 / 898, foco: 0.25, fuerza: [0.030, 0.020], g: [0, 0, 1], b: [0.06, 0, 1, 2], c: [0.5, 0.5] }
   };
 
   var VS = 'attribute vec2 a;varying vec2 v;void main(){v=vec2(a.x*0.5+0.5,0.5-a.y*0.5);gl_Position=vec4(a,0.0,1.0);}';
@@ -37,10 +37,13 @@
     '  vec3 m=texture2D(uMap,vec2(p.x,p.y/uBand)).rgb;',
     '  vec2 off=uMouse*(m.r-uFoco)*uFuerza;',
     '  off+=m.g*uG.xy*sin(6.28318*uT/uG.z);',
-    '  if(uB.w>0.5){float z=uB.x*(0.5-0.5*cos(6.28318*uT/uB.z));off+=m.b*(p-uC)*z;}',
+    '  float luz=0.0;',
+    '  if(uB.w>1.5){luz=m.b*uB.x*(0.55*sin(uT*11.0)+0.30*sin(uT*17.3+1.1)+0.15*sin(uT*29.7+2.3));}',
+    '  else if(uB.w>0.5){float z=uB.x*(0.5-0.5*cos(6.28318*uT/uB.z));off+=m.b*(p-uC)*z;}',
     '  else{off+=m.b*uB.xy*sin(6.28318*uT/uB.z+1.3);}',
     '  vec2 q=clamp(p-off,uTexel,vec2(1.0-uTexel.x,uBand-1.5*uTexel.y));',
-    '  gl_FragColor=texture2D(uImg,q);',
+    '  vec4 col=texture2D(uImg,q);',
+    '  gl_FragColor=vec4(col.rgb*(1.0+luz),col.a);',
     '}'
   ].join('\n');
 
