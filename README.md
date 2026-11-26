@@ -11,6 +11,8 @@ Autor: Carlos Eduardo Bustos Hernández · Escuela de Diseño del Instituto Naci
 | `index.html` | Página de presentación: método, los cinco Espacios, la obra de ejemplo, biblioteca y origen. Su botón principal lleva al estudio. |
 | `studio/` | El libro de CineIA Studio: tapa, portadas de los cinco Espacios (Preproducción, Producción, Postproducción, Evaluación, Distribución) y el interior de cada uno. |
 | `studio/piloto01/` | Prueba piloto 01 (19 de noviembre de 2026), congelada: las 25 secciones llenas con «El bosque cambia», con sus subtítulos (`bosque-cambia.srt`) y su lista de edición (`bosque-cambia.edl`). |
+| `comic/` | Módulo de cómic (fase 3): mesa de composición con viñetas, maniquíes y globos que se mueven con el ratón; el Editor arma el primer boceto con las viñetas y explica cada decisión; prompts para copiar; llave opcional de Gemini; compuertas de auditoría; PDF del boceto con prompts y PDF final. |
+| `comic/config.js` | Modelos, precios, enlaces y las siete fases con sus compuertas. Se edita aquí cuando Google cambie nombres o precios. |
 | `assets/img/` | Imágenes: bocetos, láminas de escenario, hojas modelo y capas de las portadas. |
 | `assets/js/dc-mini.js` | Intérprete mínimo de las plantillas del libro. |
 | `assets/js/portada3d.js` | Relieve y animación de las portadas de capítulo. |
@@ -18,6 +20,16 @@ Autor: Carlos Eduardo Bustos Hernández · Escuela de Diseño del Instituto Naci
 | `assets/js/vinetas.js` | Las 72 viñetas de «El bosque cambia», tomadas de la hoja de desglose. |
 
 Es un sitio estático: no necesita instalar nada. Se publica con GitHub Pages desde la rama `main`.
+
+## Módulo de cómic
+
+Se abre en `comic/` y no necesita instalar nada. El alumno puede empezar con la obra de ejemplo, con sus propias viñetas o con una página en blanco. El proyecto se guarda solo en su navegador y se puede descargar como `.json` para seguir en otra computadora.
+
+Las viñetas se traen como una lista en `.json`, con los mismos campos que `assets/js/vinetas.js`: `n`, `acto`, `bloque`, `verso`, `ve`, `micro`, `funcion`, `intensidad`, `plano`, `emocion` y `dura`. Puede venir sola o como `{ "titulo": …, "vinetas": […], "personajes": […] }`.
+
+La llave de la API de Gemini es opcional. Se guarda solo en el navegador del alumno (en la sesión, o en el equipo si lo pide), no se muestra de vuelta y solo viaja a Google. Sin llave, el módulo da los prompts para pegarlos en la app gratuita de Gemini o en ChatGPT.
+
+Tipografías del módulo: Comic Neue y Bangers, con licencia SIL Open Font License, copiadas de Google Fonts en `comic/fonts/`.
 
 ## Lo que sigue
 

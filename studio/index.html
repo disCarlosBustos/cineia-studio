@@ -263,6 +263,13 @@ button{font:inherit;cursor:pointer}
 </section>
 </sc-if>
 
+<sc-if value="{{b.esModulo}}" hint-placeholder-val="{{false}}">
+<section style="flex: 1 1 100%; min-width: 0; box-sizing: border-box; border: 1px solid #8B6914; background: #FBF7EC; padding: 20px 22px; display: flex; flex-wrap: wrap; align-items: center; gap: 16px 28px">
+<div style="flex: 1 1 320px; min-width: 0; display: flex; flex-direction: column; gap: 6px"><span style="font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; color: #6B5210">{{b.etiqueta}}</span><span style="font-family: Cambria, Caladea, Georgia, serif; font-size: 22px; line-height: 28px; color: #1F3A5F">{{b.titulo}}</span><span style="font-size: 14px; line-height: 22px; color: #3A3732">{{b.texto}}</span></div>
+<a href="{{b.url}}" style="min-height: 48px; display: inline-flex; align-items: center; padding: 0 22px; background: #1F3A5F; color: #FBF7EC; border-radius: 2px; text-decoration: none; font-weight: 600; font-size: 15px">{{b.boton}}</a>
+</section>
+</sc-if>
+
 <sc-if value="{{b.esAcciones}}" hint-placeholder-val="{{false}}">
 <div style="flex: 1 1 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 10px">
 <sc-for list="{{b.items}}" as="a">

@@ -2,7 +2,7 @@
  * pasos.js · CineIA Studio
  * Contenido de cada sección del interior del libro.
  * Cada sección es una lista de bloques; el tipo del bloque decide cómo se dibuja.
- * Tipos: Texto, Campos, Opciones, Lista, Letra, Galeria, Tabla, Linea, Vinetas, Avance, Cjd, Acciones, Lecturas.
+ * Tipos: Texto, Campos, Opciones, Lista, Letra, Galeria, Tabla, Linea, Vinetas, Avance, Cjd, Acciones, Lecturas, Modulo.
  * Regla: lo que la obra de ejemplo todavía no tiene se marca «por producir»; no se inventa.
  */
 (function () {
@@ -333,7 +333,9 @@
         acc(['Diseñar mi ident', 'Aprobar'])] },
       '02': { intro: 'Las viñetas se diagraman como cómic según lo que piden: acción, drama o comedia.', bloques: [
         bl('Campos', { etiqueta: 'El cómic', items: kv([['Diagramación', 'Según el contenido de cada página.'], ['Globos y cartelas', POR], ['Onomatopeyas', POR], ['Portada', POR]]) }),
-        acc(['Diagramar', 'Exportar PDF'])] },
+        bl('Modulo', { etiqueta: 'Módulo de cómic · ya funciona', titulo: 'La mesa de composición y el Editor',
+          texto: 'El Editor arma el boceto con tus viñetas y explica cada decisión. Mueves viñetas, maniquíes y globos, copias los prompts, pruebas el boceto con un lector y sacas el PDF.',
+          boton: 'Abrir el módulo de cómic', url: '../comic/' })] },
       '03': { intro: 'El cómic animado recorre cada viñeta con paneos y acercamientos, y corta a los clips de video, con la canción, la música, los efectos y el silencio.', bloques: [
         bl('Campos', { etiqueta: 'Por viñeta', items: kv([['Paneo o acercamiento', POR], ['Corte a video', POR], ['Sonido', 'Canción, música, efectos y silencio.']]) }),
         acc(['Armar el cómic animado'])] },
