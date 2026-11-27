@@ -50,10 +50,11 @@
     'pre-02': [[6, 8], [V.canal], PX('El arte de contar historias', HIST)],
     'pre-03': [[10, 8], [V.canal], PX('Sonido y efectos')],
     'pre-04': [[7, 10, 8], [V.canal], PX('El arte de contar historias', HIST)],
-    'pre-05': [[9, 7, 8], [V.comp], PX('Sets y escenarios')],
-    'pre-06': [[10, 7, 8], [V.canal], PX('El arte de contar historias', HIST)],
-    'pre-07': [[6, 9, 8], [V.rostro], PX('Modelado de personajes')],
-    'pre-08': [[7, 5, 8], [V.comp], PX('Cámaras virtuales')],
+    'pre-05': [[8, 7], [V.comp], PX('El arte de contar historias', HIST)],
+    'pre-06': [[9, 7, 8], [V.comp], PX('Sets y escenarios')],
+    'pre-07': [[10, 7, 8], [V.canal], PX('El arte de contar historias', HIST)],
+    'pre-08': [[6, 9, 8], [V.rostro], PX('Modelado de personajes')],
+    'pre-09': [[7, 5, 8], [V.comp], PX('Cámaras virtuales')],
     'pro-01': [[6, 10], [V.actores], PX('Animación')],
     'pro-02': [[7, 5], [V.rodaje], PX('Cámaras virtuales')],
     'pro-03': [[9], [V.visual], PX('Ciencia del color')],
@@ -169,6 +170,23 @@
         ]
       },
       '05': {
+        intro: 'Antes de escribir el guion definitivo, la historia se prueba como cómic. El Editor acomoda las viñetas del desglose en páginas y explica cada decisión; tú la cambias con un clic y alguien que no conoce la historia la lee.',
+        bloques: [
+          bl('Campos', { etiqueta: 'Lo que decide el Editor', items: kv([
+            ['Páginas', 'Una página por unidad de sentido: cambia cuando cambia el bloque de la canción o el acto.'],
+            ['Tamaño', 'En el cómic el tiempo es espacio: lo que dura más en la canción ocupa más papel.'],
+            ['El acento', 'En cada página, la reacción más intensa va en primer plano y con altura.'],
+            ['Maniquíes y globos', 'Dónde va cada personaje, hacia dónde mira y dónde cae la letra de la canción.']]) }),
+          bl('Modulo', { etiqueta: 'Módulo de cómic · ya funciona', titulo: 'La mesa de composición y el Editor',
+            texto: 'El Editor arma el boceto con tus viñetas y explica cada decisión. Mueves viñetas, maniquíes y globos, copias los prompts para ilustrar, pruebas el boceto con un lector y sacas el PDF.',
+            boton: 'Abrir el módulo de cómic', url: '../comic/' }),
+          bl('Campos', { etiqueta: 'La compuerta: primer lector', ancho: '520px', items: kv([
+            ['Quién lee', 'Gemini o ChatGPT en su versión gratuita, o una persona que no conoce la historia.'],
+            ['Qué se le pide', 'Que cuente lo que pasa página por página, dónde se perdió y qué siente el personaje al final.'],
+            ['Cuándo pasa', 'Cuando lo que entiende el lector coincide con tu intención. Si no, se ajusta el cómic antes de seguir.']]) })
+        ]
+      },
+      '06': {
         intro: 'En Rodaje, cada viñeta del desglose pide un boceto de línea: composición, pose y dirección de la mirada, sin color todavía.',
         bloques: [
           bl('Avance', { etiqueta: 'Bocetos aprobados', hecho: '45', total: '72', pct: 62.5, nota: 'Las 72 viñetas se producen con 68 láminas.' }),
@@ -184,7 +202,7 @@
           Object.assign(acc(['Subir un boceto', 'Pedir variantes de composición', 'Aprobar boceto']), { url: 'https://claude.ai/artifact/GWU4LagtLfNuaYjVkrSrnQ', urlTexto: 'Abrir el banco de bocetos', hayUrl: true })
         ]
       },
-      '06': {
+      '07': {
         intro: 'El animatic pone los bocetos sobre la canción con su duración. Es la primera vez que la obra se ve de corrido.',
         bloques: [
           bl('Vinetas', { etiqueta: 'Las 72 viñetas contra la canción · 5:35', tramos: tramos,
@@ -198,7 +216,7 @@
           acc(['Armar el animatic con los bocetos aprobados', 'Ajustar contra la onda de la canción', 'Registrar la prueba'])
         ]
       },
-      '07': {
+      '08': {
         intro: 'En Mundo, antes de producir, cada personaje y cada lugar quedan fijados en una hoja modelo, para que sean los mismos en todas las tomas. El aspecto se deriva de la psicología, y la voz, de los dos.',
         bloques: [
           bl('Campos', { etiqueta: 'Ámbar · 1 · psicología', ancho: '520px', items: kv([
@@ -236,7 +254,7 @@
           acc(['Agregar personaje', 'Agregar escenario', 'Aprobar hojas modelo'])
         ]
       },
-      '08': {
+      '09': {
         intro: 'El guion técnico traduce cada viñeta a cámara. Las filas salen del desglose; lo que la cámara todavía no decide queda por producir.',
         bloques: [
           bl('Tabla', { etiqueta: 'Las 72 viñetas', alto: '520px',
@@ -333,8 +351,8 @@
         acc(['Diseñar mi ident', 'Aprobar'])] },
       '02': { intro: 'Las viñetas se diagraman como cómic según lo que piden: acción, drama o comedia.', bloques: [
         bl('Campos', { etiqueta: 'El cómic', items: kv([['Diagramación', 'Según el contenido de cada página.'], ['Globos y cartelas', POR], ['Onomatopeyas', POR], ['Portada', POR]]) }),
-        bl('Modulo', { etiqueta: 'Módulo de cómic · ya funciona', titulo: 'La mesa de composición y el Editor',
-          texto: 'El Editor arma el boceto con tus viñetas y explica cada decisión. Mueves viñetas, maniquíes y globos, copias los prompts, pruebas el boceto con un lector y sacas el PDF.',
+        bl('Modulo', { etiqueta: 'Módulo de cómic', titulo: 'Del boceto al cómic impreso',
+          texto: 'El cómic se arma y se prueba en la Preproducción (Espacio I, sección 05). Aquí se termina: ilustraciones, rotulación y el PDF final para imprimir y publicar.',
           boton: 'Abrir el módulo de cómic', url: '../comic/' })] },
       '03': { intro: 'El cómic animado recorre cada viñeta con paneos y acercamientos, y corta a los clips de video, con la canción, la música, los efectos y el silencio.', bloques: [
         bl('Campos', { etiqueta: 'Por viñeta', items: kv([['Paneo o acercamiento', POR], ['Corte a video', POR], ['Sonido', 'Canción, música, efectos y silencio.']]) }),

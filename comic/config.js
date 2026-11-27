@@ -31,19 +31,19 @@ window.CineIAComicConfig = {
 
   // El flujo completo de la obra. El módulo de cómic es la fase 3.
   fases: [
-    { id: 'entrevista', n: 1, nombre: 'Entrevista', que: 'El guía conversa contigo y recoge la intención: qué quieres que sienta quien mira.',
+    { id: 'entrevista', libro: '../studio/#pre-01', n: 1, nombre: 'Entrevista', que: 'El guía conversa contigo y recoge la intención: qué quieres que sienta quien mira.',
       compuerta: 'Idea', pregunta: 'Cuéntame esta historia en tres frases, como si se la contaras a un amigo. Luego dime qué crees que quiere que sienta quien la vea.' },
-    { id: 'argumento', n: 2, nombre: 'Argumento y letra', que: 'La historia en prosa y la letra de la canción, que ordena los bloques.',
+    { id: 'argumento', libro: '../studio/#pre-03', n: 2, nombre: 'Argumento y letra', que: 'La historia en prosa y la letra de la canción, que ordena los bloques.',
       compuerta: 'Letra', pregunta: 'Lee esta letra sin contexto. ¿De qué trata? ¿Quién habla y a quién? ¿Qué cambia entre el principio y el final?' },
-    { id: 'comic', n: 3, nombre: 'Cómic', que: 'El Editor arma el boceto con las viñetas; tú ajustas, ilustras y pruebas si se entiende.',
+    { id: 'comic', libro: '../studio/#pre-05', n: 3, nombre: 'Cómic', que: 'El Editor arma el boceto con las viñetas; tú ajustas, ilustras y pruebas si se entiende.',
       compuerta: 'Primer lector', pregunta: '' },
-    { id: 'literario', n: 4, nombre: 'Guion literario y canción', que: 'Con el cómic probado se escribe el guion literario definitivo y se produce la canción.',
+    { id: 'literario', libro: '../studio/#pre-04', n: 4, nombre: 'Guion literario y canción', que: 'Con el cómic probado se escribe el guion literario definitivo y se produce la canción.',
       compuerta: 'Continuidad', pregunta: 'Compara este guion con el cómic. ¿Hay escenas que cambiaron de sentido, personajes que aparecen sin presentarse o saltos de tiempo que no se explican?' },
-    { id: 'animatic', n: 5, nombre: 'Animatic', que: 'El cómic y la canción se montan solos: cada viñeta dura lo que dura su verso.',
+    { id: 'animatic', libro: '../studio/#pre-07', n: 5, nombre: 'Animatic', que: 'El cómic y la canción se montan solos: cada viñeta dura lo que dura su verso.',
       compuerta: 'Ritmo', pregunta: 'Mira este animatic una sola vez. Dime el minuto exacto en que te perdiste y el minuto en que te aburriste. No me digas lo que te gustó.' },
-    { id: 'tecnico', n: 6, nombre: 'Guion técnico y storyboard', que: 'Las viñetas pasan a cuadro de 16:9, con plano, lente, duración y movimiento.',
+    { id: 'tecnico', libro: '../studio/#pre-09', n: 6, nombre: 'Guion técnico y storyboard', que: 'Las viñetas pasan a cuadro de 16:9, con plano, lente, duración y movimiento.',
       compuerta: 'Producción', pregunta: 'Eres productor. Revisa este storyboard y dime qué planos son caros o imposibles con video generativo, cuáles se pueden fusionar y cuántos segundos de video hay que generar en total.' },
-    { id: 'produccion', n: 7, nombre: 'Producción', que: 'Se genera el video toma por toma, se monta y se mezcla con la canción.', compuerta: '', pregunta: '' }
+    { id: 'produccion', libro: '../studio/#pro', n: 7, nombre: 'Producción', que: 'Se genera el video toma por toma, se monta y se mezcla con la canción.', compuerta: '', pregunta: '' }
   ],
 
   estilos: [

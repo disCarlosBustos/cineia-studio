@@ -250,7 +250,7 @@
       (f.compuerta ? '<div class="caja" style="margin-top:14px"><h4>Compuerta: ' + esc(f.compuerta) + '</h4><p class="chico gris">Antes de pasar a la siguiente fase, alguien que no conoce la historia la revisa. Puede ser Gemini o ChatGPT en su versión gratuita: copia el prompt, pégalo allá con tu material y trae aquí la respuesta.</p>' +
         '<div class="prompt">' + esc(prompt) + '</div><div class="fila"><button type="button" class="mini oro" id="dCopiar">Copiar prompt</button><a class="chico" href="' + C.enlaces.gemini + '" target="_blank" rel="noopener">Abrir Gemini</a><a class="chico" href="' + C.enlaces.chatgpt + '" target="_blank" rel="noopener">Abrir ChatGPT</a></div>' +
         (S.proj ? '<label class="etq">Lo que respondió</label><textarea id="dResp">' + esc(a.respuesta || '') + '</textarea><label class="fila chico"><input type="checkbox" id="dOk"' + (a.aprobada ? ' checked' : '') + '> La compuerta está aprobada</label>' : '') + '</div>' : '') +
-      '<div class="fila" style="margin-top:16px;justify-content:space-between"><a href="' + C.enlaces.libro + '" class="chico">Esta fase en el libro de CineIA Studio</a><button type="button" class="mini" id="dCerrar">Cerrar</button></div>';
+      '<div class="fila" style="margin-top:16px;justify-content:space-between"><a href="' + (f.libro || C.enlaces.libro) + '" class="chico">Esta fase en el libro de CineIA Studio</a><button type="button" class="mini" id="dCerrar">Cerrar</button></div>';
     dlg.showModal();
     var cp = $('#dCopiar'); if (cp) cp.onclick = function () { copiar(prompt); };
     $('#dCerrar').onclick = function () {
