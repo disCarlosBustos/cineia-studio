@@ -11,6 +11,7 @@ Autor: Carlos Eduardo Bustos Hernández · Escuela de Diseño del Instituto Naci
 | `index.html` | La app: una sola barra (Inicio, El libro, Auditar mi guion, Cómic, Prueba piloto 01) que muestra cada sección bajo la misma navegación. Enlaces profundos: `#libro/pre-03`. |
 | `app/` | `shell.js` y `shell.css`, la navegación de `index.html`. |
 | `inicio/` | La página de presentación de siempre: método, los cinco Espacios, la obra de ejemplo, biblioteca y origen. |
+| `entrega/` | Entrega: lista de lo que tiene la pieza, ficha con nota de uso de IA, descarga del .txt de guion y auditoría, y enlace a la carpeta de Drive del taller (se cambia en `entrega/entrega.js`). |
 | `guion/` | Auditoría del guion: arma el texto para llevarlo a Gemini, ChatGPT o Claude, sin cuenta ni llave. |
 | `studio/` | El libro de CineIA Studio: tapa, portadas de los cinco Espacios (Preproducción, Producción, Postproducción, Evaluación, Distribución) y el interior de cada uno. |
 | `studio/piloto01/` | Prueba piloto 01 (19 de noviembre de 2026), congelada: las 25 secciones llenas con «El bosque cambia», con sus subtítulos (`bosque-cambia.srt`) y su lista de edición (`bosque-cambia.edl`). |

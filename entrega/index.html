@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CineIA Studio · Entrega</title>
+<meta name="description" content="Termina tu pieza: revisa qué tienes, descarga tus archivos y súbelos a la carpeta del taller con una ficha ya escrita.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Caladea:ital,wght@0,400;0,700;1,400&amp;family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+:root{--fondo:#141518;--panel:#17181B;--linea:#2A2C31;--tinta:#ECE7DC;--gris:#ABA597;--oro:#D6B160;--oro2:#8B6914;--ok:#A8C79A;--aviso:#E3A35B}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--fondo);color:var(--tinta);font:16px/1.55 Inter,system-ui,sans-serif}
+a{color:var(--oro)}a:hover{color:var(--tinta)}
+button,select,input,textarea{font:inherit;color:inherit}
+button,.boton{cursor:pointer;min-height:44px;padding:0 16px;border-radius:6px;border:1px solid #4A4D55;background:transparent;color:var(--tinta);display:inline-flex;align-items:center;justify-content:center;text-decoration:none;font-size:15px}
+button:hover,.boton:hover{border-color:var(--oro)}
+button.oro,.boton.oro{background:var(--oro);color:#17181B;border-color:var(--oro);font-weight:600}
+:focus-visible{outline:2px solid var(--oro);outline-offset:2px}
+input[type=text],textarea{background:#0F1012;border:1px solid #3A3D44;border-radius:6px;padding:9px 11px;width:100%}
+textarea{resize:vertical;line-height:1.5}
+label{display:block;margin:14px 0 4px;font-weight:500}
+.serif{font-family:Cambria,Caladea,Georgia,serif}
+.ojo{font-size:12px;letter-spacing:.14em;color:var(--oro);font-weight:500;text-transform:uppercase;margin:0}
+.gris{color:var(--gris)}.chico{font-size:14px;line-height:1.45}
+header{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:10px 20px;border-bottom:1px solid var(--linea);background:var(--panel)}
+header .marca{font-family:Cambria,Caladea,Georgia,serif;font-size:22px;text-decoration:none;color:var(--tinta)}
+header .marca span{color:var(--oro);font-style:italic}
+header .der{margin-left:auto;display:flex;gap:14px;flex-wrap:wrap}
+main{max-width:860px;margin:0 auto;padding:36px 20px 80px}
+h1{font-family:Cambria,Caladea,Georgia,serif;font-weight:400;font-size:clamp(30px,6vw,46px);line-height:1.1;margin:8px 0 14px}
+h1 em{color:var(--oro)}
+h2{font-family:Cambria,Caladea,Georgia,serif;font-weight:400;font-size:26px;margin:0 0 6px}
+.paso{border:1px solid var(--linea);border-radius:10px;background:var(--panel);padding:22px;margin-top:22px}
+.paso .num{font-family:'JetBrains Mono',monospace;color:var(--oro)}
+.fila{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:12px}
+.estado{min-height:1.5em;margin-top:10px;color:var(--ok)}.estado.mal{color:var(--aviso)}
+.lista{list-style:none;padding:0;margin:10px 0}
+.lista li{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-bottom:1px solid var(--linea)}
+.lista li:last-child{border-bottom:0}
+.lista input[type=checkbox]{width:22px;height:22px;margin-top:2px;accent-color:#D6B160;flex:none}
+.lista .t{flex:1}.lista .t strong{display:block}
+.herr{display:flex;gap:16px;flex-wrap:wrap;margin-top:6px}.herr label{margin:0;font-weight:400;display:flex;gap:6px;align-items:center}
+.mono{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:13px;color:var(--oro)}
+.ficha{background:#0F1012;border:1px solid #3A3D44;border-radius:6px;padding:12px 14px;white-space:pre-wrap;font:13px/1.5 'JetBrains Mono',ui-monospace,monospace;margin-top:12px}
+.nota{border-left:3px solid var(--oro2);padding:8px 14px;background:rgba(139,105,20,.12);margin-top:14px;font-size:14px}
+@media(max-width:560px){.paso{padding:16px}.fila>*{flex:1 1 100%}}
+</style>
+</head>
+<body>
+<header>
+  <a class="marca" href="../">CineIA <span>Studio</span></a>
+  <span class="ojo">Entrega</span>
+  <div class="der"><a href="../guion/" class="chico">Auditar mi guion</a><a href="../comic/" class="chico">Cómic</a></div>
+</header>
+<main>
+  <p class="ojo">Cierre del taller</p>
+  <h1>Tu pieza, <em>terminada y entregada</em>.</h1>
+  <p class="gris">Aquí revisas qué tienes, descargas tus archivos con una ficha ya escrita y los dejas en la carpeta del taller. No necesitas cuenta en CineIA Studio; la carpeta de entrega sí pide tu cuenta de Google.</p>
+
+  <section class="paso" aria-labelledby="e1">
+    <p class="ojo"><span class="num">1</span> · Qué tiene tu pieza</p>
+    <h2 id="e1">Marca lo que ya hiciste</h2>
+    <ul class="lista" id="lista">
+      <li><input type="checkbox" id="c1" aria-labelledby="t1"><div class="t"><strong id="t1">Mi guion está corregido</strong><span class="chico gris" id="d1">Auditaste tu guion y contestaste por escrito las preguntas de los huecos graves.</span> <a class="chico" href="../guion/" target="_top" data-ir="guion">Ir a Auditar mi guion</a></div></li>
+      <li><input type="checkbox" id="c2" aria-labelledby="t2"><div class="t"><strong id="t2">Mi cómic está en PDF</strong><span class="chico gris">En el cómic, pulsa «PDF final». Se abre la ventana de imprimir: elige «Guardar como PDF» como destino y guárdalo en tu equipo.</span> <a class="chico" href="../comic/" data-ir="comic">Ir al cómic</a></div></li>
+      <li><input type="checkbox" id="c3" aria-labelledby="t3"><div class="t"><strong id="t3">Descargué mi guion con su auditoría</strong><span class="chico gris">Lo descargas en el paso 3, junto con tu ficha.</span></div></li>
+    </ul>
+    <p class="chico gris" id="avanza"></p>
+  </section>
+
+  <section class="paso" aria-labelledby="e2">
+    <p class="ojo"><span class="num">2</span> · Tu ficha</p>
+    <h2 id="e2">Cuatro datos y la ficha se escribe sola</h2>
+    <label for="nombre">Tu nombre completo</label><input type="text" id="nombre" autocomplete="name">
+    <label for="titulo">Título de tu pieza</label><input type="text" id="titulo">
+    <label>Herramientas de IA que usaste</label>
+    <div class="herr" id="herr">
+      <label><input type="checkbox" value="Gemini"> Gemini</label>
+      <label><input type="checkbox" value="ChatGPT"> ChatGPT</label>
+      <label><input type="checkbox" value="Claude"> Claude</label>
+      <label><input type="checkbox" value="otra herramienta"> Otra</label>
+    </div>
+    <label for="corregi">¿Qué hueco de tu guion corregiste a partir de la auditoría? (una o dos frases)</label>
+    <textarea id="corregi" rows="3" placeholder="Ejemplo: la luz azul no tenía origen; ahora la enciende el abuelo desde el principio."></textarea>
+    <p class="chico gris" style="margin-top:8px">Todo se queda en tu navegador. Si dejas algo vacío, la ficha lo marca para que lo completes antes de enviar.</p>
+  </section>
+
+  <section class="paso" aria-labelledby="e3">
+    <p class="ojo"><span class="num">3</span> · Descarga</p>
+    <h2 id="e3">Tus dos archivos</h2>
+    <ol class="chico" style="padding-left:20px;margin:8px 0">
+      <li><strong>El PDF de tu cómic.</strong> En el cómic, pulsa «PDF final». Se abre la ventana de imprimir: elige «Guardar como PDF» como destino y guárdalo con este nombre: <span class="mono" id="nomPdf"></span></li>
+      <li><strong>Tu guion con su auditoría y tu ficha</strong> (un .txt). Se descarga aquí:</li>
+    </ol>
+    <div class="fila"><button type="button" class="oro" id="bBajar">Descargar mi guion, auditoría y ficha (.txt)</button></div>
+    <div class="estado" id="est" role="status" aria-live="polite"></div>
+  </section>
+
+  <section class="paso" aria-labelledby="e4">
+    <p class="ojo"><span class="num">4</span> · Entrega</p>
+    <h2 id="e4">Súbelos a la carpeta del taller</h2>
+    <p class="chico gris">Eduardo comparte esta carpeta de Google Drive con los cuatro del grupo. Entra con la cuenta de Google con la que te la compartió, arrastra tus dos archivos y comprueba que aparecen en la lista.</p>
+    <div class="fila"><a class="boton oro" id="bCarpeta" target="_blank" rel="noopener noreferrer" href="#">Abrir la carpeta de entrega</a></div>
+    <p class="chico gris" style="margin-top:14px">Si la carpeta dice que no tienes acceso, pídele a Eduardo que te la comparta con tu correo de Google. Opcional: en el cómic, «Guardar proyecto» descarga un .json con tu obra completa; guárdalo si quieres seguir editando otro día.</p>
+    <details style="margin-top:12px"><summary style="cursor:pointer;color:var(--oro)">Ver la ficha que va dentro del .txt</summary><div class="ficha" id="ficha" tabindex="0"></div></details>
+  </section>
+</main>
+<script src="entrega.js"></script>
+</body>
+</html>

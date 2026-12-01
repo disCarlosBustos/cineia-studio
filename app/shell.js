@@ -3,7 +3,7 @@
    una a la vez, bajo la misma barra, y se llevan los enlaces entre ellas a las pestañas. */
 (function () {
   'use strict';
-  var VISTAS = ['inicio', 'libro', 'guion', 'comic', 'piloto'];
+  var VISTAS = ['inicio', 'libro', 'guion', 'comic', 'entrega', 'piloto'];
   var ESPECIAL = ['inicio'];
   var $ = function (s, r) { return (r || document).querySelector(s); };
 
@@ -27,7 +27,7 @@
       a.classList.toggle('actual', on);
       if (on) { a.setAttribute('aria-current', 'page'); try { a.scrollIntoView({ inline: 'center', block: 'nearest' }); } catch (e) {} } else a.removeAttribute('aria-current');
     });
-    document.title = 'CineIA Studio · ' + ({ inicio: 'Inicio', libro: 'El libro', guion: 'Auditar mi guion', comic: 'Cómic', piloto: 'Prueba piloto 01' }[v]);
+    document.title = 'CineIA Studio · ' + ({ inicio: 'Inicio', libro: 'El libro', guion: 'Auditar mi guion', comic: 'Cómic', entrega: 'Entrega', piloto: 'Prueba piloto 01' }[v]);
   }
   function ir(v, sub) {
     var nuevo = '#' + v + (sub ? '/' + sub : '');
@@ -40,6 +40,7 @@
     inicio: 'header a[href="#inicio"],header a[href="../#libro"],header a[href="../#comic"],header a[href="../#guion"],header button[aria-label^="Cambiar idioma"]',
     comic: 'header .marca,header a[href="../studio/"],header a[href="../guion/"]',
     guion: 'header .marca,header .der',
+    entrega: 'header .marca,header .der',
     libro: ''
   };
   function destinoDe(h) {
@@ -48,6 +49,7 @@
     if ((m = h.match(/^(?:\.\.\/)?studio\/?(?:#(.*))?$/))) return ['libro', m[1] || ''];
     if (/^(\.\.\/)?comic\/?(#.*)?$/.test(h)) return ['comic', ''];
     if (/^(\.\.\/)?guion\/?(#.*)?$/.test(h)) return ['guion', ''];
+    if (/^(\.\.\/)?entrega\/?(#.*)?$/.test(h)) return ['entrega', ''];
     if (h === '../' || h === '../index.html' || h === './' ) return ['inicio', ''];
     return null;
   }
