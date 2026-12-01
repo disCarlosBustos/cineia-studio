@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Laboratorio de actor · CineIA Studio</title>
+<link rel="stylesheet" href="../app/app.css">
+<style>
+body{margin:0}
+.lab{display:grid;grid-template-columns:minmax(300px,1.1fr) minmax(300px,1fr);gap:16px;padding:16px;max-width:1300px;margin:0 auto}
+@media(max-width:860px){.lab{grid-template-columns:1fr}}
+.lab h1{font-size:1.25rem;margin:.2rem 0}
+.lab h2{font-size:1rem;margin:.8rem 0 .3rem}
+.caja{background:var(--panel,#1b2230);border:1px solid #33405a;border-radius:10px;padding:12px}
+.visor{position:relative;background:#000;border-radius:8px;overflow:hidden;aspect-ratio:4/3}
+.visor video,.visor canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.visor video.espejo,.visor canvas.espejo{transform:scaleX(-1)}
+.fila{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0;align-items:center}
+.lab button,.lab .btn{background:#2c4a7a;color:#fff;border:1px solid #4a6ea8;border-radius:8px;padding:8px 12px;cursor:pointer;font:inherit}
+.lab button:disabled{opacity:.45;cursor:not-allowed}
+.lab button.rojo{background:#8a2a2a;border-color:#b84a4a}
+.lab textarea,.lab input[type=number],.lab select{background:#0f1420;color:#e8ecf4;border:1px solid #33405a;border-radius:6px;padding:6px;font:inherit}
+.lab textarea{width:100%;min-height:96px}
+.linea{display:flex;gap:8px;align-items:center;padding:6px;border-radius:6px;cursor:pointer;border:1px solid transparent}
+.linea.sel{border-color:#c9a227;background:#202a3d}
+.toma{display:flex;gap:6px;align-items:center;padding:4px 6px;border-bottom:1px solid #2a3550;font-size:.92rem}
+.toma.elegida{background:#1f3a2a}
+.estado{min-height:1.4em;color:#f2d98a}
+.aviso{font-size:.88rem;color:#b9c3d6}
+canvas#grafica{width:100%;height:180px;background:#0f1420;border-radius:6px}
+.atras{display:inline-block;margin:10px 16px;color:#f2d98a}
+</style>
+</head>
+<body>
+<a class="atras" href="../#entrevista">Volver a CineIA Studio</a>
+<main class="lab">
+  <section class="caja">
+    <h1>Laboratorio de actor</h1>
+    <p class="aviso">Prototipo. La cámara y el análisis del rostro se quedan en su navegador: ningún video sale de su equipo. Para Balam, ponga la cámara de frente al actor, a la altura de los ojos, con luz suave sobre el rostro.</p>
+    <div class="visor">
+      <video id="video" class="espejo" playsinline muted></video>
+      <canvas id="malla" class="espejo"></canvas>
+    </div>
+    <div class="fila">
+      <button id="bCam">Encender la cámara</button>
+      <button id="bClipBtn">Cargar un clip de video</button>
+      <input id="fClip" type="file" accept="video/*" hidden>
+      <span id="cargaModelo" class="aviso"></span>
+    </div>
+    <div class="estado" id="estado" role="status" aria-live="polite"></div>
+  </section>
+
+  <section class="caja">
+    <h2>1. Líneas del texto</h2>
+    <textarea id="texto" aria-label="Líneas del texto, una por renglón" placeholder="Una línea por renglón. Ejemplo:&#10;No quiero irme.&#10;Aquí nací."></textarea>
+    <div id="lineas"></div>
+
+    <h2>2. Tomas</h2>
+    <div class="fila">
+      <button id="bGrabar" disabled>Grabar una toma de la línea elegida</button>
+      <button id="bParar" class="rojo" disabled>Detener</button>
+    </div>
+    <div class="fila">
+      <label>Repetir segmento desde <input id="segA" type="number" min="0" step="0.1" value="0" style="width:5em"> hasta <input id="segB" type="number" min="0" step="0.1" value="1" style="width:5em"> s</label>
+      <button id="bSeg" disabled>Rehacer ese segmento de la toma elegida</button>
+    </div>
+    <div id="tomas"></div>
+
+    <h2>3. Comparar</h2>
+    <div class="fila">
+      <select id="cmpA" aria-label="Toma A"></select>
+      <select id="cmpB" aria-label="Toma B"></select>
+      <select id="cmpGesto" aria-label="Gesto"></select>
+    </div>
+    <canvas id="grafica" width="600" height="180"></canvas>
+    <div id="cmpTxt" class="aviso"></div>
+
+    <h2>4. Exportar para Blender</h2>
+    <div class="fila">
+      <button id="bExpToma" disabled>Exportar la toma elegida (.json)</button>
+      <button id="bExpTodo" disabled>Exportar todas las elegidas (.json)</button>
+      <button id="bExpCsv" disabled>Toma elegida en tabla (.csv)</button>
+    </div>
+    <p class="aviso">El archivo trae, por cada cuadro, el tiempo en segundos, los 52 valores de gesto de MediaPipe (0 a 1) y la matriz de la cabeza. Los nombres de los gestos son los de ARKit, que Blender lee como claves de forma (shape keys) con un complemento o con un guion corto.</p>
+  </section>
+</main>
+<script src="lab.js"></script>
+</body>
+</html>
