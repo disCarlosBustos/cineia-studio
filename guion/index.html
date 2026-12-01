@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CineIA Studio · Auditoría del guion</title>
+<meta name="description" content="Pega tu guion y obtén una auditoría lista para llevar a Gemini, ChatGPT o Claude: estructura, motivación, información que falta, conveniencias, continuidad y lo que no se ve en pantalla.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Caladea:ital,wght@0,400;0,700;1,400&amp;family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+:root{--fondo:#141518;--panel:#17181B;--linea:#2A2C31;--tinta:#ECE7DC;--gris:#ABA597;--oro:#D6B160;--oro2:#8B6914;--ok:#A8C79A;--aviso:#E3A35B}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--fondo);color:var(--tinta);font:16px/1.55 Inter,system-ui,sans-serif}
+a{color:var(--oro)}a:hover{color:var(--tinta)}
+button,select,input,textarea{font:inherit;color:inherit}
+button,.boton{cursor:pointer;min-height:44px;padding:0 16px;border-radius:6px;border:1px solid #4A4D55;background:transparent;color:var(--tinta);display:inline-flex;align-items:center;justify-content:center;text-decoration:none;font-size:15px}
+button:hover,.boton:hover{border-color:var(--oro)}
+button.oro{background:var(--oro);color:#17181B;border-color:var(--oro);font-weight:600}
+button:disabled{opacity:.45;cursor:not-allowed}
+:focus-visible{outline:2px solid var(--oro);outline-offset:2px}
+select,input[type=text],textarea{background:#0F1012;border:1px solid #3A3D44;border-radius:6px;padding:9px 11px;width:100%}
+textarea{resize:vertical;line-height:1.5}
+label{display:block;margin:14px 0 4px;font-weight:500}
+.serif{font-family:Cambria,Caladea,Georgia,serif}
+.ojo{font-size:12px;letter-spacing:.14em;color:var(--oro);font-weight:500;text-transform:uppercase;margin:0}
+.gris{color:var(--gris)}.chico{font-size:14px;line-height:1.45}
+header{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:10px 20px;border-bottom:1px solid var(--linea);background:var(--panel)}
+header .marca{font-family:Cambria,Caladea,Georgia,serif;font-size:22px;text-decoration:none;color:var(--tinta)}
+header .marca span{color:var(--oro);font-style:italic}
+header .der{margin-left:auto;display:flex;gap:14px;flex-wrap:wrap}
+main{max-width:860px;margin:0 auto;padding:36px 20px 80px}
+h1{font-family:Cambria,Caladea,Georgia,serif;font-weight:400;font-size:clamp(30px,6vw,46px);line-height:1.1;margin:8px 0 14px}
+h1 em{color:var(--oro)}
+h2{font-family:Cambria,Caladea,Georgia,serif;font-weight:400;font-size:26px;margin:0 0 6px}
+.paso{border:1px solid var(--linea);border-radius:10px;background:var(--panel);padding:22px;margin-top:22px}
+.paso .num{font-family:'JetBrains Mono',monospace;color:var(--oro)}
+.fila{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:12px}
+.zona{border:1.5px dashed #4A4D55;border-radius:8px;padding:12px 14px;margin-top:10px;color:var(--gris)}
+.zona.sobre{border-color:var(--oro);background:rgba(214,177,96,.08)}
+.zona label{display:inline;margin:0;font-weight:400;color:var(--oro);text-decoration:underline;cursor:pointer}
+.estado{min-height:1.5em;margin-top:10px;color:var(--ok)}
+.estado.mal{color:var(--aviso)}
+.prompt{background:#0F1012;border:1px solid #3A3D44;border-radius:6px;padding:12px 14px;max-height:260px;overflow:auto;white-space:pre-wrap;font:13px/1.5 'JetBrains Mono',ui-monospace,monospace;margin-top:12px}
+.nota{border-left:3px solid var(--oro2);padding:8px 14px;background:rgba(139,105,20,.12);margin-top:14px;font-size:14px}
+ol.cuando{padding-left:20px;margin:8px 0}ol.cuando li{margin:6px 0}
+.irA{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-top:10px}
+details summary{cursor:pointer;color:var(--oro);margin-top:12px}
+@media(max-width:560px){.paso{padding:16px}.fila>*{flex:1 1 100%}}
+</style>
+</head>
+<body>
+<header>
+  <a class="marca" href="../">CineIA <span>Studio</span></a>
+  <span class="ojo">Auditoría del guion</span>
+  <div class="der">
+    <a href="../studio/" class="chico">El libro</a>
+    <a href="../comic/" class="chico">El cómic</a>
+  </div>
+</header>
+<main>
+  <p class="ojo">Antes de producir</p>
+  <h1>Encuentra los huecos de tu guion <em>antes de que los encuentre el video</em>.</h1>
+  <p class="gris">Pegas tu guion, contestas tres preguntas cortas y esta página arma una auditoría. La llevas a Gemini, ChatGPT o Claude con un clic y te devuelven los huecos con una pregunta cada uno. No hace falta cuenta ni llave aquí, y tu guion no sale de tu navegador hasta que tú lo pegas en la otra herramienta.</p>
+
+  <section class="paso" aria-labelledby="h1p">
+    <p class="ojo"><span class="num">1</span> · Tu guion</p>
+    <h2 id="h1p">Pega o trae tu guion</h2>
+    <label for="guion" class="chico gris" style="font-weight:400;margin-top:6px">Pégalo aquí, completo. Puede ser argumento, escaleta, guion literario o la letra de la canción.</label>
+    <textarea id="guion" rows="12" placeholder="Pega tu guion aquí..." spellcheck="true"></textarea>
+    <div class="zona" id="zona">O arrastra un archivo (.txt, .md o .docx), o <label for="archivo">elígelo en tu equipo</label>.<input type="file" id="archivo" accept=".txt,.md,.docx,.srt,text/plain" hidden></div>
+    <p class="chico gris" id="cuenta" aria-live="polite" style="margin:8px 0 0"></p>
+    <div class="estado" id="estArchivo" role="status"></div>
+  </section>
+
+  <section class="paso" aria-labelledby="h2p">
+    <p class="ojo"><span class="num">2</span> · Tres datos para que la auditoría no adivine</p>
+    <h2 id="h2p">Cuéntale a quien te lea qué buscas</h2>
+    <label for="tipo">¿Qué pieza es y cuánto dura?</label>
+    <input type="text" id="tipo" placeholder="Ejemplo: cortometraje animado con IA, 3 minutos, sin diálogo">
+    <label for="sentir">¿Qué quieres que sienta quien la vea?</label>
+    <input type="text" id="sentir" placeholder="Ejemplo: alivio, pero con un poco de tristeza">
+    <label for="duda">¿Dónde sientes que se te cae el guion?</label>
+    <input type="text" id="duda" placeholder="Ejemplo: no sé si se entiende por qué ella se va">
+    <p class="chico gris" style="margin-top:8px">Si lo dejas vacío, la auditoría lo marca como información que falta; no lo supone.</p>
+  </section>
+
+  <section class="paso" aria-labelledby="h3p">
+    <p class="ojo"><span class="num">3</span> · La auditoría</p>
+    <h2 id="h3p">Llévala a la herramienta que uses</h2>
+    <p class="gris chico" id="vacio">Escribe o pega tu guion en el paso 1 y aquí aparecen los botones.</p>
+    <div id="salida" hidden>
+      <div class="fila">
+        <button type="button" class="oro" id="bGemini">Abrir Gemini con la auditoría copiada</button>
+        <button type="button" class="oro" id="bChatgpt">Abrir ChatGPT con la auditoría copiada</button>
+        <button type="button" id="bClaude">Abrir Claude con la auditoría copiada</button>
+      </div>
+      <div class="fila"><button type="button" id="bCopiar">Solo copiar la auditoría (para cualquier otra herramienta)</button></div>
+      <div class="estado" id="estCopia" role="status" aria-live="polite"></div>
+      <div class="nota" id="como">Cada botón copia la auditoría completa y abre la herramienta en otra pestaña. Ahí, pega con <strong>Ctrl+V</strong> (en celular, mantén pulsado el cuadro de texto y elige <strong>Pegar</strong>) y envía. Claude puede pedirte iniciar sesión; si no tienes cuenta, usa Gemini o ChatGPT.</div>
+      <details>
+        <summary>Ver el texto que se copia</summary>
+        <div class="prompt" id="verPrompt" tabindex="0"></div>
+        <div class="fila"><button type="button" id="bBajar">Descargar la auditoría (.txt)</button></div>
+      </details>
+    </div>
+  </section>
+
+  <section class="paso" aria-labelledby="h4p" id="despues" hidden>
+    <p class="ojo"><span class="num">4</span> · Cuando te respondan</p>
+    <h2 id="h4p">Usa la respuesta para corregir</h2>
+    <ol class="cuando chico">
+      <li>Empieza por los hallazgos de gravedad <strong>Alta</strong> y por la tabla final.</li>
+      <li>Contesta por escrito, en tu guion, la pregunta de cada hallazgo. Eso es corregir: la herramienta señala, tú decides.</li>
+      <li>Si un hallazgo no te convence, está bien: pide a la herramienta que te muestre en qué párrafo lo ve.</li>
+      <li>Vuelve aquí, pega tu guion corregido y audita otra vez. Compara si bajó la gravedad.</li>
+    </ol>
+    <label for="resp">Pega aquí lo que te respondió (opcional, se guarda solo en tu navegador)</label>
+    <textarea id="resp" rows="6" placeholder="La respuesta de la auditoría..."></textarea>
+    <div class="fila"><button type="button" id="bBajarTodo">Descargar mi guion con su auditoría (.txt)</button></div>
+    <p class="chico gris" style="margin-top:14px">Con el guion corregido, sigue con el cómic:</p>
+    <div class="irA"><a class="boton" href="../comic/">Abrir el módulo de cómic</a><a class="boton" href="../studio/">Volver al libro</a></div>
+  </section>
+</main>
+<script src="guion.js"></script>
+</body>
+</html>
