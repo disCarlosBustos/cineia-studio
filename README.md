@@ -8,7 +8,10 @@ Autor: Carlos Eduardo Bustos Hernández · Escuela de Diseño del Instituto Naci
 
 | Ruta | Qué es |
 |---|---|
-| `index.html` | Página de presentación: método, los cinco Espacios, la obra de ejemplo, biblioteca y origen. Su botón principal lleva al estudio. |
+| `index.html` | La app: una sola barra (Inicio, El libro, Auditar mi guion, Cómic, Prueba piloto 01) que muestra cada sección bajo la misma navegación. Enlaces profundos: `#libro/pre-03`. |
+| `app/` | `shell.js` y `shell.css`, la navegación de `index.html`. |
+| `inicio/` | La página de presentación de siempre: método, los cinco Espacios, la obra de ejemplo, biblioteca y origen. |
+| `guion/` | Auditoría del guion: arma el texto para llevarlo a Gemini, ChatGPT o Claude, sin cuenta ni llave. |
 | `studio/` | El libro de CineIA Studio: tapa, portadas de los cinco Espacios (Preproducción, Producción, Postproducción, Evaluación, Distribución) y el interior de cada uno. |
 | `studio/piloto01/` | Prueba piloto 01 (19 de noviembre de 2026), congelada: las 25 secciones llenas con «El bosque cambia», con sus subtítulos (`bosque-cambia.srt`) y su lista de edición (`bosque-cambia.edl`). |
 | `comic/` | Módulo de cómic (fase 3): mesa de composición con viñetas, maniquíes y globos que se mueven con el ratón; el Editor arma el primer boceto con las viñetas y explica cada decisión; prompts para copiar; llave opcional de Gemini; compuertas de auditoría; PDF del boceto con prompts y PDF final. |
