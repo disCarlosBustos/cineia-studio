@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Eternal One · Lector</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bangers&family=Cormorant+Garamond:ital,wght@0,500;1,500&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: nocturno, sobrio; el libro manda y la interfaz se retira.
+   IDEA: un cómic impreso abierto sobre una mesa a oscuras, con la luz de una brasa.
+   PICTURE: el libro mismo, a pantalla llena; la página da la vuelta al darle clic.
+   COLOUR and TYPE: negro de humo, papel hueso, brasa #e2642c; Bangers para el título, Cormorant para la voz, Inter para controles.
+   LAYOUT: barra fina arriba, libro al centro, regleta de páginas abajo. */
+:root{color-scheme:dark;--bg:#0c0b0a;--ink:#ece6da;--dim:#9a9184;--ember:#e2642c;--line:#2a2724}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:radial-gradient(120% 90% at 50% 45%,#1d1714 0%,var(--bg) 62%);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow:hidden;display:flex;flex-direction:column}
+header{display:flex;align-items:center;gap:14px;padding:10px max(3vw,12px);border-bottom:1px solid var(--line);flex-wrap:wrap}
+h1{margin:0;font:400 26px/1 Bangers,Impact,sans-serif;letter-spacing:.04em;color:var(--ink)}
+h1 span{font:italic 500 18px/1 'Cormorant Garamond',serif;letter-spacing:0;color:var(--dim);margin-left:8px}
+.sp{flex:1}
+.now{color:var(--dim);font-size:13px;white-space:nowrap}
+.now b{color:var(--ember);font-weight:600}
+button{font:600 14px Inter,sans-serif;color:var(--ink);background:#1c1916;border:1px solid var(--line);border-radius:8px;min-height:40px;padding:0 14px;cursor:pointer}
+button:hover{border-color:var(--ember)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--ember);outline-offset:2px}
+main{flex:1;display:grid;place-items:center;position:relative;padding:14px}
+#book{position:relative;perspective:2400px}
+.pg{position:absolute;top:0;height:100%;background:#000;overflow:hidden}
+.pg img{width:100%;height:100%;display:block;object-fit:cover;user-select:none;-webkit-user-drag:none}
+.pg.l{left:0}.pg.r{right:0}
+.spine{position:absolute;top:0;bottom:0;left:50%;width:60px;margin-left:-30px;pointer-events:none;background:linear-gradient(90deg,transparent,rgba(0,0,0,.45) 45%,rgba(0,0,0,.6) 50%,rgba(0,0,0,.45) 55%,transparent);z-index:3}
+.single .spine{display:none}
+.shadow{position:absolute;inset:0;box-shadow:0 30px 80px rgba(0,0,0,.7);pointer-events:none}
+.leaf{position:absolute;top:0;height:100%;transform-style:preserve-3d;z-index:5}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:#000;overflow:hidden}
+.face img{width:100%;height:100%;object-fit:cover;display:block}
+.face.back{transform:rotateY(180deg)}
+.face.paper{background:linear-gradient(90deg,#191512,#2a231d)}
+.face::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,rgba(0,0,0,.35),transparent 40%);opacity:var(--sh,0)}
+.hit{position:absolute;top:0;bottom:0;width:50%;z-index:6;cursor:pointer}
+.hit.prev{left:0;cursor:w-resize}.hit.next{right:0;cursor:e-resize}
+footer{display:flex;align-items:center;gap:12px;padding:8px max(3vw,12px) 12px}
+footer input[type=range]{flex:1;accent-color:var(--ember);height:40px}
+.cnt{font-variant-numeric:tabular-nums;color:var(--dim);white-space:nowrap;min-width:96px;text-align:right}
+#gate{position:absolute;inset:0;z-index:20;display:grid;place-items:center;background:rgba(8,7,6,.82);backdrop-filter:blur(3px)}
+.card{max-width:440px;padding:28px;text-align:center}
+.card h2{margin:0 0 6px;font:400 44px/1 Bangers,sans-serif;letter-spacing:.04em}
+.card p{font:italic 500 21px/1.35 'Cormorant Garamond',serif;color:#d8cfc0;margin:0 0 22px}
+.card .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.card .go{background:var(--ember);border-color:var(--ember);color:#160b05}
+.card small{display:block;margin-top:18px;color:var(--dim);font-size:13px}
+@media(max-width:600px){h1{font-size:21px}h1 span{display:none}.now{order:3;width:100%}}
+@media(prefers-reduced-motion:reduce){.leaf{display:none}}
+</style>
+</head>
+<body>
+<header>
+  <h1>The Eternal One<span>Las vidas de John</span></h1>
+  <div class="sp"></div>
+  <div class="now" id="now">Música apagada</div>
+  <button id="mus" type="button">Con música</button>
+</header>
+<main id="stage">
+  <div id="book"></div>
+  <div id="gate">
+    <div class="card">
+      <h2>The Eternal One</h2>
+      <p>Ha vivido mil vidas. Esta noche las recordará todas.</p>
+      <div class="row"><button class="go" id="openM" type="button">Abrir con música</button><button id="openS" type="button">Leer en silencio</button></div>
+      <small>Clic a la derecha para avanzar, a la izquierda para regresar. También las flechas del teclado o deslizando el dedo.</small>
+    </div>
+  </div>
+</main>
+<footer>
+  <button id="prev" type="button" aria-label="Página anterior">‹</button>
+  <input id="seek" type="range" min="1" max="64" value="1" aria-label="Ir a la página">
+  <button id="next" type="button" aria-label="Página siguiente">›</button>
+  <div class="cnt" id="cnt">1 de 64</div>
+</footer>
+<script>
+{
+const N=64, src=i=>'paginas/pag-'+String(i).padStart(2,'0')+'.jpg';
+// Qué suena en cada tramo del libro. Ella aún no tiene tema: mientras, sigue el de John.
+const TRACKS={campana:{f:'musica/campana.mp3',n:'La campana (maqueta)'},john:{f:'musica/john.mp3',n:'El tema de John'},sombra:{f:'musica/sombra.mp3',n:'La marcha de la Sombra'}};
+const CUES=[[1,5,'campana'],[6,33,'john'],[34,46,'sombra'],[47,59,'john'],[60,64,'campana']];
+const cueOf=p=>{for(const[a,b,k]of CUES)if(p>=a&&p<=b)return k;return'john'};
+
+const book=document.getElementById('book'),stage=document.getElementById('stage'),seek=document.getElementById('seek'),cnt=document.getElementById('cnt'),nowEl=document.getElementById('now'),musB=document.getElementById('mus');
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let page=1, single=false, busy=false, pw=0, ph=0;
+const cache={};function pre(i){if(i<1||i>N||cache[i])return;const im=new Image();im.src=src(i);cache[i]=im}
+
+// pliegos: la portada sola a la derecha, pares 2-3 … 62-63, la contraportada sola
+const spreadOf=p=>p===1?[null,1]:p===N?[N,null]:(p%2===0?[p,p+1]:[p-1,p]);
+function imgEl(i){if(!i)return'';return '<img alt="Página '+i+'" src="'+src(i)+'">'}
+
+function layout(){
+  const r=stage.getBoundingClientRect(),W=r.width-28,H=r.height-28;
+  single=W<H*1.05||W<700;
+  if(single){ph=Math.min(H,W*1.5);pw=ph/1.5}else{ph=Math.min(H,W/2*1.5);pw=ph/1.5}
+  book.style.width=(single?pw:pw*2)+'px';book.style.height=ph+'px';
+  book.className=single?'single':'';
+  draw();
+}
+function draw(left,right){
+  let h='<div class="shadow"></div>';
+  if(single){h+='<div class="pg l" style="width:'+pw+'px">'+imgEl(left??page)+'</div>'}
+  else{const[s0,s1]=spreadOf(page);const L=left!==undefined?left:s0,R=right!==undefined?right:s1;
+    h+='<div class="pg l" style="width:'+pw+'px">'+imgEl(L)+'</div><div class="pg r" style="width:'+pw+'px">'+imgEl(R)+'</div><div class="spine"></div>'}
+  h+='<div class="hit prev"></div><div class="hit next"></div>';
+  book.innerHTML=h;
+  book.querySelector('.hit.prev').onclick=()=>go(-1);
+  book.querySelector('.hit.next').onclick=()=>go(1);
+}
+function leaf(side,front,back,from,to){
+  const d=document.createElement('div');d.className='leaf';
+  d.style.width=pw+'px';d.style[side==='r'?'right':'left']=(single?0:0)+'px';
+  if(single)d.style.left='0px';
+  d.style.transformOrigin=side==='r'||single?'left center':'right center';
+  d.innerHTML='<div class="face front">'+imgEl(front)+'</div><div class="face back'+(back?'':' paper')+'">'+imgEl(back)+'</div>';
+  book.appendChild(d);
+  const a=d.animate([{transform:'rotateY('+from+'deg)'},{transform:'rotateY('+to+'deg)'}],{duration:820,easing:'cubic-bezier(.32,.08,.24,1)'});
+  const fr=d.querySelector('.front'),bk=d.querySelector('.back');let t0=performance.now();
+  (function sh(){const k=Math.min(1,(performance.now()-t0)/820);fr.style.setProperty('--sh',Math.sin(k*Math.PI)*.9);bk.style.setProperty('--sh',Math.sin(k*Math.PI)*.9);if(k<1&&d.isConnected)requestAnimationFrame(sh)})();
+  return a.finished;
+}
+function target(dir){
+  if(single)return page+dir;
+  const[s0,s1]=spreadOf(page);
+  return dir>0?(s1?s1+1:N+1):(s0?s0-1:0);
+}
+async function go(dir){
+  if(busy)return;
+  const t=target(dir);if(t<1||t>N)return;
+  if(reduce){setPage(t);return}
+  busy=true;
+  if(single){
+    if(dir>0){draw(t);await leaf('r',page,null,0,-180)}
+    else{draw(page);await leaf('r',t,null,-180,0)}
+  }else{
+    const[c0,c1]=spreadOf(page),[n0,n1]=spreadOf(t);
+    if(dir>0){draw(c0,n1);await leaf('r',c1,n0,0,-180)}
+    else{draw(n0,c1);await leaf('l',c0,n1,0,180)}
+  }
+  busy=false;setPage(t);
+}
+function setPage(p){
+  page=Math.max(1,Math.min(N,p));
+  if(!single){const[s0,s1]=spreadOf(page);page=s1&&s0?s0:(s0||s1)}
+  draw();
+  const[s0,s1]=single?[page,null]:spreadOf(page);
+  const shown=[s0,s1].filter(Boolean);
+  cnt.textContent=(shown.length>1?shown.join('–'):shown[0])+' de '+N;
+  seek.value=shown[shown.length-1];
+  for(let i=-3;i<=4;i++)pre(page+i);
+  try{history.replaceState(null,'','#p'+page);localStorage.setItem('eternal-pag',page)}catch(e){}
+  music(cueOf(shown[shown.length-1]));
+}
+
+// música: un reproductor por tema, con fundido de 1.5 s entre tramos
+let on=false,cur=null;const pl={};
+function player(k){if(!pl[k]){const a=new Audio(TRACKS[k].f);a.loop=true;a.preload='auto';a.volume=0;pl[k]=a}return pl[k]}
+function fade(a,to,ms,stop){const v0=a.volume,t0=performance.now();(function st(){const k=Math.min(1,(performance.now()-t0)/ms);a.volume=Math.max(0,Math.min(1,v0+(to-v0)*k));if(k<1)requestAnimationFrame(st);else if(stop)a.pause()})()}
+function music(k){
+  if(!on){nowEl.textContent='Música apagada';return}
+  nowEl.innerHTML='Suena: <b></b>';nowEl.querySelector('b').textContent=TRACKS[k].n;
+  if(cur===k)return;
+  if(cur&&pl[cur])fade(pl[cur],0,1500,true);
+  const a=player(k);cur=k;a.play().then(()=>fade(a,.85,1500)).catch(()=>{nowEl.textContent='El navegador bloqueó el sonido: toca «Con música»'});
+}
+function setOn(v){on=v;musB.textContent=on?'Silencio':'Con música';if(!on){for(const k in pl)fade(pl[k],0,600,true);cur=null}music(cueOf(+seek.value))}
+musB.onclick=()=>setOn(!on);
+
+document.getElementById('openM').onclick=()=>{document.getElementById('gate').remove();setOn(true)};
+document.getElementById('openS').onclick=()=>{document.getElementById('gate').remove();setOn(false)};
+document.getElementById('prev').onclick=()=>go(-1);
+document.getElementById('next').onclick=()=>go(1);
+seek.oninput=()=>setPage(+seek.value);
+addEventListener('keydown',e=>{if(e.target===seek)return;if(e.key==='ArrowRight'||e.key===' '){e.preventDefault();go(1)}if(e.key==='ArrowLeft'){e.preventDefault();go(-1)}});
+let sx=null;book.addEventListener('pointerdown',e=>{sx=e.clientX});
+book.addEventListener('pointerup',e=>{if(sx===null)return;const dx=e.clientX-sx;sx=null;if(Math.abs(dx)>50){go(dx<0?1:-1)}});
+const ro=new ResizeObserver(()=>{if(!busy)layout()});ro.observe(stage);
+
+let start=1;const m=/^#p(\d+)$/.exec(location.hash);
+if(m)start=+m[1];else{try{start=+localStorage.getItem('eternal-pag')||1}catch(e){}}
+layout();setPage(start);
+}
+</script>
+</body>
+</html>

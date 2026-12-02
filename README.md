@@ -52,3 +52,7 @@ Las cinco portadas de los Espacios están animadas: I, II, III y V sobre un mapa
 ## Nota de uso de IA
 
 Este sitio se desarrolló con asistencia de inteligencia artificial (imágenes de GPT; código y textos con Claude), bajo la dirección, revisión y aprobación del autor. Carlos Eduardo Bustos Hernández.
+
+## Lector de «The Eternal One · Las vidas de John»
+
+`comic/the-eternal-one/` es el cómic de 64 páginas en un lector web: la página da la vuelta al darle clic y la música cambia según el tramo de la historia (la campana, el tema de John y la marcha de la Sombra). El tema de Ella está pendiente y el de la campana es una maqueta sintetizada.
