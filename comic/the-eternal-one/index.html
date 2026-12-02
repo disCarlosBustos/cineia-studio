@@ -83,8 +83,8 @@ footer input[type=range]{flex:1;accent-color:var(--ember);height:40px}
 {
 const N=64, src=i=>'paginas/pag-'+String(i).padStart(2,'0')+'.jpg';
 // Qué suena en cada tramo del libro: la canción en la portada, en el concierto (25) y al cierre; Ella aún no tiene tema.
-const TRACKS={rock:{f:'musica/cancion-rock.mp3',n:'Old Friend in the Rain'},final:{f:'musica/cancion-final.mp3',n:'Old Friend in the Rain (final)'},campana:{f:'musica/campana.mp3',n:'La campana'},john:{f:'musica/john.mp3',n:'El tema de John'},sombra:{f:'musica/sombra.mp3',n:'La marcha de la Sombra'}};
-const CUES=[[1,1,'rock'],[2,5,'campana'],[6,24,'john'],[25,25,'rock'],[26,33,'john'],[34,46,'sombra'],[47,59,'john'],[60,61,'campana'],[62,64,'final']];
+const TRACKS={rock:{f:'musica/cancion-rock.mp3',n:'Old Friend in the Rain'},final:{f:'musica/cancion-final.mp3',n:'Old Friend in the Rain (final)'},campana:{f:'musica/campana.mp3',n:'La campana'},john:{f:'musica/john.mp3',n:'El tema de John'},sombra:{f:'musica/sombra.mp3',n:'La marcha de la Sombra'},ella:{f:'musica/ella.mp3',n:'El tema de Ella'}};
+const CUES=[[1,1,'rock'],[2,5,'campana'],[6,24,'john'],[25,25,'rock'],[26,27,'ella'],[28,30,'john'],[31,33,'ella'],[34,46,'sombra'],[47,56,'john'],[57,59,'ella'],[60,61,'campana'],[62,64,'final']];
 const cueOf=p=>{for(const[a,b,k]of CUES)if(p>=a&&p<=b)return k;return'john'};
 
 const book=document.getElementById('book'),stage=document.getElementById('stage'),seek=document.getElementById('seek'),cnt=document.getElementById('cnt'),nowEl=document.getElementById('now'),musB=document.getElementById('mus');
