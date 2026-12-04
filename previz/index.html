@@ -125,7 +125,7 @@ const scene=new THREE.Scene();
 
 /* ---------- Plan de rodaje: día, escena, toma (de la tabla maestra) ---------- */
 const DIAS=[{n:1,nom:'Día 1 · amanecer · cachorro',escenas:[
- {n:1,nom:'La luciérnaga',tomas:[['T01','Oscuridad; aparece la luciérnaga','noche'],['T02','Los ojos se abren y siguen a la luciérnaga','noche'],['T03','La luciérnaga se va; negro','noche']]},
+ {n:1,nom:'La luciérnaga',tomas:[['T00','Final de la apertura: entra a la cueva, huella y título; la luciérnaga se mete en la oscuridad','amanecer'],['T01','Oscuridad; aparece la luciérnaga','noche'],['T02','Los ojos se abren y siguen a la luciérnaga','noche'],['T03','La luciérnaga se va; negro','noche']]},
  {n:2,nom:'La luz',tomas:[['T04','La luz entra y le da en los ojos','amanecer'],['T05','Se levanta tembloroso y se sienta en la boca, de espaldas','amanecer'],['T06','Sus ojos miran lo que está afuera','amanecer']]},
  {n:3,nom:'La primera salida',tomas:[['T07','Sale y baja la cuesta hacia la laguna (derecha a izquierda)','amanecer'],['T08','Bebe en la laguna','amanecer'],['T09','Levanta la vista: el paisaje amaneciendo','amanecer']]},
  {n:4,nom:'El regreso',tomas:[['T10','Regresa subiendo, mira a los lados y entra (izquierda a derecha)','amanecer']]}]}];
@@ -200,6 +200,13 @@ function luz(k){if(!LUCES[k])return;hora=k;const L=LUCES[k];sol.position.set(...
 $('#luces').innerHTML=Object.entries(LUCES).map(([k,v])=>`<button data-k="${k}">${v.nom}</button>`).join('');
 document.querySelectorAll('#luces button').forEach(b=>b.onclick=()=>{luz(b.dataset.k);guardar()});
 
+
+/* huella pintada en el piso de la entrada y título como objeto del set (provisionales) */
+const huella=new THREE.Group();{const m=new THREE.MeshBasicMaterial({color:0x1c140c});const pad=(x,z,r,sx=1)=>{const c=new THREE.Mesh(new THREE.CircleGeometry(r,16),m);c.rotation.x=-Math.PI/2;c.scale.set(sx,1,1);c.position.set(x,0.03,z);huella.add(c)};
+ pad(0,0,0.32,1.2);pad(-0.42,-0.3,0.11);pad(-0.5,-0.05,0.11);pad(-0.48,0.2,0.11);pad(-0.36,0.42,0.11)}
+huella.position.set(29.5,18,-0.2);scene.add(huella);
+const titulo=(()=>{const c=document.createElement('canvas');c.width=1024;c.height=256;const g=c.getContext('2d');g.fillStyle='#d4a548';g.font='600 170px Georgia, serif';g.textAlign='center';g.textBaseline='middle';g.fillText('B A L A M',512,136);
+ const tx=new THREE.CanvasTexture(c);const m=new THREE.Mesh(new THREE.PlaneGeometry(3.2,0.8),new THREE.MeshBasicMaterial({map:tx,transparent:true,side:THREE.DoubleSide,depthWrite:false}));m.position.set(31.2,19.25,-0.2);m.rotation.y=-Math.PI/2;scene.add(m);return m})();
 /* ---------- Estado de cada toma ---------- */
 let st=null;
 const BASE=()=>({dur:10,hora:toma()[2],edad:'0.55',lens:'35',lucOn:false,cam:'fija',
@@ -210,7 +217,7 @@ function guardar(){if(!st)return;st.hora=hora;st.edad=$('#edad').value;st.lens=$
 function apuntar(i){if(st.c[i].q===null){shot.position.set(...st.c[i].p);shot.lookAt(ojosDe());st.c[i].q=shot.quaternion.toArray()}}
 function anterior(){const D=DIAS[pos.dia];let e=pos.esc,t=pos.toma-1;if(t<0){e--;if(e<0)return null;t=D.escenas[e].tomas.length-1}return todo()[`D${D.n}-${D.escenas[e].tomas[t][0]}`]||null}
 function continuar(){const b=BASE(),a=anterior();if(!a)return b;const fin=a.b[a.b.length-1];b.b=[{t:0,p:fin.p.slice(),ry:fin.ry}];const c=a.cam==='claves'?a.c[a.c.length-1]:a.c[0];if(c&&c.q)b.c=[{t:0,p:c.p.slice(),q:c.q.slice()}];b.edad=a.edad;b.lens=a.lens;b.lucOn=a.lucOn;b.f=[{t:0,p:a.f[a.f.length-1].p.slice()}];return b}
-function abrir(){pintarPlan();st=todo()[tomaId()]||continuar();$('#dur').value=st.dur;$('#t').max=st.dur;$('#t').value=Math.min(+$('#t').value,st.dur);
+function abrir(){pintarPlan();titulo.visible=tomaId()==='D1-T00';st=todo()[tomaId()]||continuar();$('#dur').value=st.dur;$('#t').max=st.dur;$('#t').value=Math.min(+$('#t').value,st.dur);
  $('#edad').value=st.edad;$('#lens').value=st.lens;luz(st.hora);lente();pose(0);apuntar(0);camModo(st.cam,true);$('#lucOn').setAttribute('aria-pressed',st.lucOn);$('#t').value=0;pose(0);marcas();$('#out').value='';$('#reply').textContent=''}
 $('#nueva').onclick=()=>{try{const a=todo();delete a[tomaId()];localStorage.setItem(KEY,JSON.stringify(a))}catch(e){}abrir()};
 
@@ -229,7 +236,7 @@ function pose(t){if(!st)return;
  else if((st.cam==='claves'||st.cam==='fija')&&st.c[0].q){const ks=st.cam==='fija'?[st.c[0]]:st.c;lerpK(ks,t,(a,b,k)=>{shot.position.copy(V(a.p).lerp(V(b.p),k));shot.quaternion.copy(new THREE.Quaternion(...a.q).slerp(new THREE.Quaternion(...(b.q||a.q)),k))})}
  else if(st.cam==='mira'){shot.position.copy(V(st.c[0].p));shot.lookAt(ojosDe())}
  else if(st.cam==='acompana'){if(!offset){const b0=sobreSuelo(V(st.b[0].p));offset=V(st.c[0].p).sub(b0)}shot.position.copy(p.clone().add(offset));shot.lookAt(ojosDe())}
- luc.position.copy(lerpK(st.f,t,(a,b,k)=>V(a.p).lerp(V(b.p),k)));lucLuz.intensity=st.lucOn?3:0;lucBola.visible=st.lucOn;
+ luc.position.copy(lerpK(st.f,t,(a,b,k)=>V(a.p).lerp(V(b.p),k)));lucLuz.intensity=st.lucOn?(st.lucI??3):0;lucBola.visible=st.lucOn;
  $('#tc').textContent=t.toFixed(1)+' s'}
 function marcas(){const D=st.dur;$('#keys').innerHTML=st.b.map(k=>`<b style="left:${k.t/D*100}%"></b>`).join('')+(st.cam==='claves'?st.c:[]).map(k=>`<b class="c" style="left:${k.t/D*100}%"></b>`).join('')}
 function lente(){shot.fov=2*Math.atan(24/(2*+$('#lens').value))*180/Math.PI;shot.updateProjectionMatrix();shotHelper.update()}
@@ -303,8 +310,8 @@ const herramientas=[
    if(mira_a==='balam'||!LUG[mira_a])shot.lookAt(ojosDe());else{const q=P(mira_a);shot.lookAt(q[0],q[1]+1,q[2])}
    const k={p:shot.position.toArray(),q:shot.quaternion.toArray()};if(st.cam==='claves'&&typeof segundo==='number')ponerClave('c',segundo,k);else{st.c[0]={t:0,...k};offset=null}return 'ok'}},
  {name:'modo_camara',description:'Cómo se porta la cámara: fija, mira (se queda y gira siguiendo a Balam), acompana (viaja con él), claves.',inputSchema:{type:'object',properties:{modo:{type:'string',enum:['fija','mira','acompana','claves']}},required:['modo']},execute:({modo})=>{camModo(modo,true);return 'ok'}},
- {name:'ajustes',description:'Cambia duración (cualquier número entero de 1 a 30 s), lente (18, 24, 35, 50, 85), luz (amanecer, mediodia, atardecer, noche), edad (cachorro, adolescente, adulto) y luciérnaga encendida o apagada.',inputSchema:{type:'object',properties:{duracion:{type:'number'},lente:{type:'number'},luz:{type:'string'},edad:{type:'string'},luciernaga:{type:'boolean'}}},
-  execute:({duracion:d,lente:l,luz:lz,edad:e,luciernaga})=>{if(d>=1&&d<=30)duracion(d);if(l){$('#lens').value=String(l);lente()}if(lz)luz(lz);if(e){$('#edad').value={cachorro:'0.55',adolescente:'0.8',adulto:'1'}[e]||'0.55'}if(typeof luciernaga==='boolean')st.lucOn=luciernaga;return 'ok'}},
+ {name:'ajustes',description:'Cambia duración (cualquier número entero de 1 a 30 s), lente (18, 24, 35, 50, 85), luz (amanecer, mediodia, atardecer, noche), edad (cachorro, adolescente, adulto) y luciérnaga encendida o apagada.',inputSchema:{type:'object',properties:{duracion:{type:'number'},lente:{type:'number'},luz:{type:'string'},edad:{type:'string'},luciernaga:{type:'boolean'},intensidad_luciernaga:{type:'number',description:'0.3 apenas, 1 suave, 3 fuerte'}}},
+  execute:({duracion:d,lente:l,luz:lz,edad:e,luciernaga,intensidad_luciernaga:li})=>{if(typeof li==='number')st.lucI=li;if(d>=1&&d<=30)duracion(d);if(l){$('#lens').value=String(l);lente()}if(lz)luz(lz);if(e){$('#edad').value={cachorro:'0.55',adolescente:'0.8',adulto:'1'}[e]||'0.55'}if(typeof luciernaga==='boolean')st.lucOn=luciernaga;return 'ok'}},
  {name:'luciernaga_clave',description:'Pone la luciérnaga en un lugar o coordenadas en un segundo; con varias claves vuela.',inputSchema:{type:'object',properties:{segundo:{type:'number'},lugar:{type:'string'},x:{type:'number'},y:{type:'number'},z:{type:'number'}},required:['segundo']},
   execute:({segundo,lugar,x,y,z})=>{const p=lugar&&LUG[lugar]?P(lugar):[x??30,0,z??0];p[1]=(y??(p[1]+1.5));ponerClave('f',segundo,{p});st.lucOn=true;return 'ok'}}];
 const sistema=`Eres el asistente de previz del corto Balam. El director te da una instrucción en español para la toma abierta y tú la ejecutas con las herramientas; no escribes código.
