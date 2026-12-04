@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta name="robots" content="noindex">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Balam · Previz</title>
+<style>
+/* VOICE: mesa de trabajo de un director; sobria, nocturna, precisa.
+   IDEA: el monitor de producción virtual: el set en líneas, el cuadro de la toma siempre a la vista.
+   PICTURE: el set en 3D con Balam como títere y la cámara de la toma dibujada dentro del set.
+   COLOUR and TYPE: tierra oscura, oro para Balam y sus claves, azul de los ojos para la cámara. Plex Condensed para controles.
+   LAYOUT: barra de día, escena y toma arriba; set grande; cuadro de la toma arriba a la derecha; tiempo abajo; panel a la derecha. */
+:root{color-scheme:dark;--bg:#0d0b08;--panel:#16120d;--ink:#eee4d2;--mute:#a89a83;--gold:#c9a24a;--eye:#86aed0;--line:#2c241a}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:14px/1.4 "IBM Plex Sans Condensed","Arial Narrow",system-ui,sans-serif;overflow:hidden}
+button,select,input,textarea{font:inherit;color:var(--ink)}
+button{background:transparent;border:1px solid var(--line);border-radius:3px;padding:7px 10px;min-height:36px;cursor:pointer}
+button:hover{border-color:var(--gold)}button[aria-pressed=true]{background:var(--gold);color:#140f07;border-color:var(--gold)}
+button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--eye);outline-offset:2px}
+select{background:var(--panel);border:1px solid var(--line);border-radius:3px;padding:6px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.app{display:grid;grid-template-columns:minmax(0,1fr) 320px;grid-template-rows:auto minmax(0,1fr) auto;height:100vh}
+.top{grid-column:1;grid-row:1;background:var(--panel);border-bottom:1px solid var(--line);padding:8px 12px;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.top .grp{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.top .lab{color:var(--mute);font-size:12px}
+.top b{color:var(--gold);font-weight:600}
+.stage{position:relative;grid-column:1;grid-row:2;overflow:hidden}
+.stage canvas{display:block;width:100%;height:100%}
+.pip{position:absolute;top:12px;right:12px;width:min(42%,520px);aspect-ratio:16/9;border:2px solid var(--eye);pointer-events:none;box-shadow:0 6px 30px #000a}
+.pip span{position:absolute;left:6px;top:4px;font-size:12px;color:var(--eye);text-shadow:0 1px 3px #000}
+.pip i{position:absolute;inset:0;background:linear-gradient(90deg,transparent calc(33.33% - .5px),#fff3 calc(33.33% - .5px),#fff3 calc(33.33% + .5px),transparent calc(33.33% + .5px),transparent calc(66.66% - .5px),#fff3 calc(66.66% - .5px),#fff3 calc(66.66% + .5px),transparent calc(66.66% + .5px))}
+.hint{position:absolute;left:12px;bottom:10px;margin:0;color:var(--mute);font-size:12px;max-width:62ch;text-shadow:0 1px 3px #000}
+.side{grid-column:2;grid-row:1/4;background:var(--panel);border-left:1px solid var(--line);overflow:auto;padding:14px}
+.side h1{font:600 18px Georgia,serif;color:var(--gold);margin:0 0 2px}
+.side h2{font-size:12px;color:var(--mute);font-weight:500;margin:16px 0 6px}
+.row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.row label{color:var(--mute);font-size:12px}
+.time{grid-column:1;grid-row:3;background:var(--panel);border-top:1px solid var(--line);padding:10px 12px;display:grid;grid-template-columns:auto auto minmax(0,1fr) auto;gap:10px;align-items:center}
+.track{position:relative;height:34px}
+.track input{width:100%;margin:0;position:absolute;top:8px}
+.keys{position:absolute;inset:0;pointer-events:none}
+.keys b{position:absolute;top:0;width:2px;height:10px;background:var(--gold)}.keys b.c{top:24px;background:var(--eye)}
+.tc{font-variant-numeric:tabular-nums;color:var(--mute);white-space:nowrap}
+textarea{width:100%;background:#0b0907;border:1px solid var(--line);border-radius:3px;padding:8px}
+#out{min-height:140px;font:12px/1.4 ui-monospace,Consolas,monospace}
+#orden{min-height:70px}
+.reply{font-size:13px;color:var(--ink);background:#0b0907;border-left:2px solid var(--gold);padding:6px 8px;margin:6px 0 0;white-space:pre-wrap}
+.reply:empty{display:none}
+.claude{background:#1d1810;border:1px solid var(--gold);border-radius:4px;padding:10px;margin:12px 0 4px}.claude h2{margin-top:0;color:var(--gold)}
+.modal{position:fixed;inset:0;background:#000d;display:none;place-items:center;z-index:9}.modal.open{display:grid}
+.modal .box{max-width:min(1100px,94vw);max-height:94vh;overflow:auto;text-align:center}.modal img{max-width:100%;border:1px solid var(--line)}
+.note{color:var(--mute);font-size:12px;margin:6px 0 0}
+@media(max-width:860px){.app{grid-template-columns:1fr;grid-template-rows:auto 55vh auto auto}.side{grid-column:1;grid-row:4}}
+</style>
+<div class="app">
+  <div class="top">
+    <div class="grp"><span class="lab">Día de rodaje</span><select id="dia" aria-label="Día de rodaje"></select></div>
+    <div class="grp"><span class="lab">Escena</span><span class="grp" id="escenas"></span></div>
+    <div class="grp"><span class="lab">Toma</span><span class="grp" id="tomas"></span></div>
+    <div class="grp"><button id="sig">Siguiente toma</button></div>
+    <div class="grp"><b id="titulo"></b></div>
+  </div>
+  <div class="stage" id="stage">
+    <div class="pip" aria-hidden="true"><i></i><span>Cuadro de la toma · 16:9</span></div>
+    <p class="hint">Girar: botón izquierdo. Desplazar: botón derecho. Acercar: rueda. Elige qué mover y arrastra las flechas; luego fija la clave en ese segundo.</p>
+  </div>
+  <div class="time">
+    <button id="play">Reproducir</button>
+    <span class="tc" id="tc">0.0 s</span>
+    <div class="track"><input type="range" id="t" min="0" max="10" step="0.05" value="0" aria-label="Segundo de la toma"><div class="keys" id="keys"></div></div>
+    <select id="dur" aria-label="Duración de la toma"><option value="2">2 s</option><option value="3">3 s</option><option value="4">4 s</option><option value="5">5 s</option><option value="6">6 s</option><option value="7">7 s</option><option value="8">8 s</option><option value="10" selected>10 s</option><option value="12">12 s</option><option value="15">15 s</option><option value="20">20 s</option><option value="25">25 s</option><option value="30">30 s</option></select>
+  </div>
+  <aside class="side">
+    <h1>Balam · Previz</h1>
+    <p class="note">Módulo de producción para CineIA Studio. Versión 0.2. Set provisional con la cueva a la derecha.</p>
+
+    <div class="claude">
+    <h2>Dile a Claude qué hacer</h2>
+    <textarea id="orden" aria-label="Instrucción para Claude" placeholder="Por ejemplo: Balam empieza en el fondo de la cueva y en ocho segundos llega a la boca. La cámara fija afuera, a la altura de sus ojos, mirándolo de frente."></textarea>
+    <div class="row" style="margin-top:6px"><button id="mic" hidden>Dictar</button><button id="hacer">Hacerlo</button></div>
+    <p class="reply" id="reply" aria-live="polite"></p>
+    </div>
+
+    <h2>Qué mueves a mano</h2>
+    <div class="row"><button id="selB" aria-pressed="true">Balam</button><button id="selC" aria-pressed="false">Cámara</button><button id="selF" aria-pressed="false">Luciérnaga</button></div>
+    <div class="row" style="margin-top:6px"><button id="modoT" aria-pressed="true">Mover</button><button id="modoR" aria-pressed="false">Girar</button></div>
+    <div class="row" style="margin-top:6px"><button id="clave">Fijar clave en este segundo</button><button id="borrar">Quitar clave</button></div>
+    <p class="note">Como en animación: fijas una clave, avanzas el tiempo, mueves y fijas otra. Balam va de una a otra y mira hacia donde camina.</p>
+
+    <h2>Cómo se porta la cámara</h2>
+    <div class="row" id="camModos"><button data-m="fija">Fija</button><button data-m="mira">Lo sigue con la mirada</button><button data-m="acompana">Lo acompaña</button><button data-m="claves">Por claves</button></div>
+    <div class="row" style="margin-top:6px"><button id="aqui">Encuadrar desde aquí</button><button id="verC" aria-pressed="false">Ver desde la cámara</button></div>
+    <p class="note">Fija: no se mueve. Lo sigue con la mirada: se queda en su lugar y gira con Balam. Lo acompaña: viaja con él a la misma distancia. Por claves: se mueve entre las claves azules.</p>
+
+    <h2>Lente, edad y luz</h2>
+    <div class="row"><label for="lens">Lente</label><select id="lens"><option>18</option><option>24</option><option selected>35</option><option>50</option><option>85</option></select><label for="edad">Edad</label><select id="edad"><option value="0.55">Cachorro</option><option value="0.8">Adolescente</option><option value="1">Adulto</option></select></div>
+    <div class="row" id="luces" style="margin-top:6px"></div>
+    <div class="row" style="margin-top:6px"><button id="lucOn" aria-pressed="false">Luciérnaga encendida</button></div>
+
+    <h2>Ficha de la toma</h2>
+    <div class="row"><button id="grabar">Grabar animatic</button><span class="note" id="grabEstado"></span></div>
+    <div class="row" style="margin-top:6px"><button id="ficha">Generar ficha</button><button id="copiar">Copiar</button><button id="cuadros">Cuadro inicial y final</button></div>
+    <textarea id="out" aria-label="Ficha de la toma" readonly></textarea>
+    <div class="row" style="margin-top:6px"><button id="nueva">Empezar la toma de nuevo</button></div>
+  </aside>
+</div>
+<div class="modal" id="modal" role="dialog" aria-label="Cuadros de la toma"><div class="box"><div id="imgs"></div><p class="note" id="modalNota">Clic derecho sobre cada imagen para guardarla. Úsalas como primer y último cuadro.</p><div class="row" style="justify-content:center;margin:8px 0" id="bajar"></div><button id="cerrar">Cerrar</button></div></div>
+
+<script type="importmap">{"imports":{"three":"./lib/three.module.min.js"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import {OrbitControls} from './lib/OrbitControls.js';
+import {TransformControls} from './lib/TransformControls.js';
+const $=s=>document.querySelector(s);
+const stage=$('#stage');
+const renderer=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.shadowMap.enabled=true;
+stage.prepend(renderer.domElement);
+const scene=new THREE.Scene();
+
+/* ---------- Plan de rodaje: día, escena, toma (de la tabla maestra) ---------- */
+const DIAS=[{n:1,nom:'Día 1 · amanecer · cachorro',escenas:[
+ {n:1,nom:'La luciérnaga',tomas:[['T01','Oscuridad; aparece la luciérnaga','noche'],['T02','Los ojos se abren y siguen a la luciérnaga','noche'],['T03','La luciérnaga se va; negro','noche']]},
+ {n:2,nom:'La luz',tomas:[['T04','La luz entra y le da en los ojos','amanecer'],['T05','Se levanta tembloroso y se sienta en la boca, de espaldas','amanecer'],['T06','Sus ojos miran lo que está afuera','amanecer']]},
+ {n:3,nom:'La primera salida',tomas:[['T07','Sale y baja la cuesta hacia la laguna (derecha a izquierda)','amanecer'],['T08','Bebe en la laguna','amanecer'],['T09','Levanta la vista: el paisaje amaneciendo','amanecer']]},
+ {n:4,nom:'El regreso',tomas:[['T10','Regresa subiendo, mira a los lados y entra (izquierda a derecha)','amanecer']]}]}];
+const pos={dia:0,esc:0,toma:0};
+const toma=()=>DIAS[pos.dia].escenas[pos.esc].tomas[pos.toma];
+const tomaId=()=>`D${DIAS[pos.dia].n}-${toma()[0]}`;
+function pintarPlan(){const D=DIAS[pos.dia],E=D.escenas[pos.esc];
+ $('#dia').innerHTML=DIAS.map((d,i)=>`<option value="${i}">${d.nom}</option>`).join('');$('#dia').value=pos.dia;
+ $('#escenas').innerHTML=D.escenas.map((e,i)=>`<button data-i="${i}" aria-pressed="${i===pos.esc}" title="${e.nom}">${e.n}</button>`).join('');
+ $('#tomas').innerHTML=E.tomas.map((t,i)=>`<button data-i="${i}" aria-pressed="${i===pos.toma}" title="${t[1]}">${t[0]}</button>`).join('');
+ const ult=pos.toma===E.tomas.length-1,ultEsc=pos.esc===D.escenas.length-1;
+ $('#sig').textContent=!ult?'Siguiente toma':!ultEsc?`Pasar a la escena ${D.escenas[pos.esc+1].n}`:'Fin del día';$('#sig').disabled=ult&&ultEsc;
+ $('#titulo').textContent=`Escena ${E.n}, ${E.nom} · ${toma()[0]}: ${toma()[1]}`;
+ document.querySelectorAll('#escenas button').forEach(b=>b.onclick=()=>{guardar();pos.esc=+b.dataset.i;pos.toma=0;abrir()});
+ document.querySelectorAll('#tomas button').forEach(b=>b.onclick=()=>{guardar();pos.toma=+b.dataset.i;abrir()})}
+$('#dia').onchange=()=>{guardar();pos.dia=+$('#dia').value;pos.esc=0;pos.toma=0;abrir()};
+$('#sig').onclick=()=>{guardar();const D=DIAS[pos.dia],E=D.escenas[pos.esc];if(pos.toma<E.tomas.length-1)pos.toma++;else if(pos.esc<D.escenas.length-1){pos.esc++;pos.toma=0}abrir()};
+
+/* ---------- Cámaras ---------- */
+const view=new THREE.PerspectiveCamera(45,1,0.1,2000);view.position.set(-10,40,72);
+const shot=new THREE.PerspectiveCamera(39.6,16/9,0.1,2000);scene.add(shot);
+const shotHelper=new THREE.CameraHelper(shot);scene.add(shotHelper);
+const camBody=new THREE.Mesh(new THREE.BoxGeometry(1.2,0.8,1.6),new THREE.MeshBasicMaterial({color:0x86aed0}));shot.add(camBody);camBody.position.z=0.9;
+const orbit=new OrbitControls(view,renderer.domElement);orbit.target.set(6,8,-6);orbit.update();
+
+/* ---------- El set, en líneas ---------- */
+/* Ejes: +X a la derecha de la cámara maestra (la cueva); -Z al fondo, el sur, de donde llega la amenaza */
+const H=(x,z)=>{let h=x<=-6?0:x>=20?18:(x+6)/26*18;const d=Math.hypot(x+14,z-4);if(d<8)h=Math.min(h,0)-1.2*(1-(d/8)**2);return h};
+const LUG={fondo_cueva:[37,0],boca_cueva:[27,0],terraza:[22,0.5],cuesta_alta:[13,2],piedra:[5,3],cuesta_baja:[-2,3.5],orilla:[-7,4],laguna:[-14,4],roca:[-36,-2],penasco:[44,-14],valle:[0,-60],montana:[0,-110]};
+const P=k=>{const [x,z]=LUG[k];return [x,H(x,z),z]};
+const lineMat=new THREE.LineBasicMaterial({color:0x8a7a5e});
+function solid(geo,color,p,rot){const m=new THREE.Mesh(geo,new THREE.MeshLambertMaterial({color,flatShading:true}));m.position.set(...p);if(rot)m.rotation.set(...rot);m.receiveShadow=m.castShadow=true;m.add(new THREE.LineSegments(new THREE.EdgesGeometry(geo,20),lineMat));scene.add(m);return m}
+const gGeo=new THREE.PlaneGeometry(170,130,68,52);gGeo.rotateX(-Math.PI/2);
+{const p=gGeo.attributes.position;for(let i=0;i<p.count;i++)p.setY(i,H(p.getX(i),p.getZ(i)));gGeo.computeVertexNormals()}
+const ground=new THREE.Mesh(gGeo,new THREE.MeshLambertMaterial({color:0x2d2a20}));ground.receiveShadow=true;scene.add(ground);
+scene.add(new THREE.LineSegments(new THREE.WireframeGeometry(gGeo),new THREE.LineBasicMaterial({color:0x3e382a,transparent:true,opacity:.45})));
+solid(new THREE.SphereGeometry(9,14,10,Math.PI*0.62,Math.PI*1.76,0,Math.PI/2),0x5a5246,[35,18,0]); /* la cueva, abierta hacia la izquierda */
+const vereda=['terraza','cuesta_alta','piedra','cuesta_baja','orilla'].map(k=>{const p=P(k);return new THREE.Vector3(p[0],p[1]+0.08,p[2])});
+scene.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(new THREE.CatmullRomCurve3(vereda).getPoints(50)),new THREE.LineBasicMaterial({color:0xc9a24a})));
+solid(new THREE.DodecahedronGeometry(0.6,0),0x7d7466,[5,H(5,2)+0.4,2]); /* la piedra de la cuesta, de unos 50 cm */
+const agua=new THREE.Mesh(new THREE.CircleGeometry(7.5,40),new THREE.MeshLambertMaterial({color:0x2f5d6e,transparent:true,opacity:.85}));agua.rotation.x=-Math.PI/2;agua.position.set(-14,-0.3,4);scene.add(agua);
+solid(new THREE.CylinderGeometry(0.15,0.2,9,6),0x6b5236,[-13,0.8,1.5],[0,0.4,Math.PI/2.2]); /* la rama baja */
+solid(new THREE.CylinderGeometry(5,7,8,9),0x6e6656,[-36,4,-2]); /* la roca, símbolo de poder */
+solid(new THREE.ConeGeometry(5,9,7),0x5d564a,[44,22.5,-14]); /* el peñasco */
+solid(new THREE.ConeGeometry(30,26,9),0x3a3a3f,[0,12,-110]); /* la montaña del fondo */
+const treeGeo=new THREE.ConeGeometry(1.6,5,6);let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+for(let i=0;i<70;i++){const x=-75+rnd()*150,z=-60+rnd()*32;solid(treeGeo,0x2f4a32,[x,H(x,z)+2.5,z])}
+for(let i=0;i<30;i++){const x=-65+rnd()*130,z=16+rnd()*34;if(x>14&&x<44&&Math.abs(z)<12)continue;solid(treeGeo,0x2f4a32,[x,H(x,z)+2.5,z])}
+
+/* ---------- Balam, títere con volumen ---------- */
+const balam=new THREE.Group();const pelo=new THREE.MeshLambertMaterial({color:0xc9a24a,flatShading:true});
+const parte=(g,p,r)=>{const m=new THREE.Mesh(g,pelo);m.position.set(...p);if(r)m.rotation.set(...r);m.castShadow=true;balam.add(m);return m};
+parte(new THREE.CapsuleGeometry(0.45,1.3,4,8),[0,1,0],[0,0,Math.PI/2]);const cabeza=parte(new THREE.SphereGeometry(0.42,10,8),[1.05,1.35,0]);
+parte(new THREE.ConeGeometry(0.12,0.25,5),[0.95,1.75,0.22]);parte(new THREE.ConeGeometry(0.12,0.25,5),[0.95,1.75,-0.22]);parte(new THREE.CylinderGeometry(0.07,0.1,1.2,6),[-1.25,1,0],[0,0,1]);
+for(const [x,z] of [[0.55,0.25],[0.55,-0.25],[-0.55,0.25],[-0.55,-0.25]])parte(new THREE.CylinderGeometry(0.1,0.1,0.7,6),[x,0.35,z]);
+const ojoM=new THREE.MeshBasicMaterial({color:0x86aed0});for(const z of [0.15,-0.15]){const o=new THREE.Mesh(new THREE.SphereGeometry(0.07,6,6),ojoM);o.position.set(1.42,1.45,z);balam.add(o)}
+scene.add(balam);
+const ojosDe=()=>balam.localToWorld(new THREE.Vector3(1.1,1.4,0));
+
+/* ---------- La luciérnaga ---------- */
+const luc=new THREE.Group();const lucBola=new THREE.Mesh(new THREE.SphereGeometry(0.12,8,8),new THREE.MeshBasicMaterial({color:0xfff2a8}));const lucLuz=new THREE.PointLight(0xffe9a0,0,14,1.5);luc.add(lucBola,lucLuz);scene.add(luc);
+
+/* ---------- Luz por hora ---------- */
+const sol=new THREE.DirectionalLight(0xffffff,1);sol.castShadow=true;sol.shadow.mapSize.set(2048,2048);Object.assign(sol.shadow.camera,{left:-75,right:75,top:75,bottom:-75,far:400});scene.add(sol);
+const amb=new THREE.HemisphereLight(0x9fb4c8,0x2a2418,0.5);scene.add(amb);
+const LUCES={amanecer:{nom:'Amanecer',sol:[-80,18,-20],col:0xffc98a,i:1.2,amb:0.45,cielo:0x6c7f99,niebla:0x8c95a3},
+ mediodia:{nom:'Mediodía',sol:[-10,120,-10],col:0xfff6e8,i:1.6,amb:0.7,cielo:0x9cb6cf,niebla:0xb8c6d2},
+ atardecer:{nom:'Atardecer',sol:[90,14,-30],col:0xff8a4a,i:1.2,amb:0.35,cielo:0x7a5a5a,niebla:0x7a6058},
+ noche:{nom:'Noche',sol:[30,80,40],col:0x8aa3d6,i:0.25,amb:0.12,cielo:0x0a0f1c,niebla:0x0a0f1c}};
+let hora='amanecer';
+function luz(k){if(!LUCES[k])return;hora=k;const L=LUCES[k];sol.position.set(...L.sol);sol.color.setHex(L.col);sol.intensity=L.i;amb.intensity=L.amb;scene.background=new THREE.Color(L.cielo);scene.fog=new THREE.Fog(L.niebla,90,260);document.querySelectorAll('#luces button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===k))}
+$('#luces').innerHTML=Object.entries(LUCES).map(([k,v])=>`<button data-k="${k}">${v.nom}</button>`).join('');
+document.querySelectorAll('#luces button').forEach(b=>b.onclick=()=>{luz(b.dataset.k);guardar()});
+
+/* ---------- Estado de cada toma ---------- */
+let st=null;
+const BASE=()=>({dur:10,hora:toma()[2],edad:'0.55',lens:'35',lucOn:false,cam:'fija',
+ b:[{t:0,p:P('fondo_cueva')},{t:10,p:P('boca_cueva')}],c:[{t:0,p:[24,19.6,7],q:null}],f:[{t:0,p:[31,19.5,0]}]});
+const KEY='balam-previz-v02';
+const todo=()=>{try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return{}}};
+function guardar(){if(!st)return;st.hora=hora;st.edad=$('#edad').value;st.lens=$('#lens').value;st.dur=+$('#dur').value;try{const a=todo();a[tomaId()]=st;localStorage.setItem(KEY,JSON.stringify(a))}catch(e){}}
+function apuntar(i){if(st.c[i].q===null){shot.position.set(...st.c[i].p);shot.lookAt(ojosDe());st.c[i].q=shot.quaternion.toArray()}}
+function anterior(){const D=DIAS[pos.dia];let e=pos.esc,t=pos.toma-1;if(t<0){e--;if(e<0)return null;t=D.escenas[e].tomas.length-1}return todo()[`D${D.n}-${D.escenas[e].tomas[t][0]}`]||null}
+function continuar(){const b=BASE(),a=anterior();if(!a)return b;const fin=a.b[a.b.length-1];b.b=[{t:0,p:fin.p.slice(),ry:fin.ry}];const c=a.cam==='claves'?a.c[a.c.length-1]:a.c[0];if(c&&c.q)b.c=[{t:0,p:c.p.slice(),q:c.q.slice()}];b.edad=a.edad;b.lens=a.lens;b.lucOn=a.lucOn;b.f=[{t:0,p:a.f[a.f.length-1].p.slice()}];return b}
+function abrir(){pintarPlan();st=todo()[tomaId()]||continuar();$('#dur').value=st.dur;$('#t').max=st.dur;$('#t').value=Math.min(+$('#t').value,st.dur);
+ $('#edad').value=st.edad;$('#lens').value=st.lens;luz(st.hora);lente();pose(0);apuntar(0);camModo(st.cam,true);$('#lucOn').setAttribute('aria-pressed',st.lucOn);$('#t').value=0;pose(0);marcas();$('#out').value='';$('#reply').textContent=''}
+$('#nueva').onclick=()=>{try{const a=todo();delete a[tomaId()];localStorage.setItem(KEY,JSON.stringify(a))}catch(e){}abrir()};
+
+/* ---------- Movimiento en el tiempo ---------- */
+const lerpK=(ks,t,f)=>{if(!ks.length)return null;if(ks.length===1||t<=ks[0].t)return f(ks[0],ks[0],0);for(let i=0;i<ks.length-1;i++)if(t<=ks[i+1].t){const a=ks[i],b=ks[i+1];return f(a,b,(t-a.t)/Math.max(1e-6,b.t-a.t))}const z=ks[ks.length-1];return f(z,z,0)};
+const V=a=>new THREE.Vector3(...a);
+const sobreSuelo=p=>{p.y=H(p.x,p.z);return p};
+let offset=null;
+function pose(t){if(!st)return;
+ balam.scale.setScalar(+$('#edad').value);
+ const p=sobreSuelo(lerpK(st.b,t,(a,b,k)=>V(a.p).lerp(V(b.p),k)));balam.position.copy(p);
+ const p2=sobreSuelo(lerpK(st.b,Math.min(st.dur,t+0.15),(a,b,k)=>V(a.p).lerp(V(b.p),k)));const d=p2.clone().sub(p);d.y=0;
+ if(d.lengthSq()>1e-5)balam.rotation.y=Math.atan2(-d.z,d.x);else{const r=lerpK(st.b,t,a=>a.ry);if(typeof r==='number')balam.rotation.y=r}
+ if(!st.c[0]){st.c[0]={t:0,p:shot.position.toArray(),q:shot.quaternion.toArray()}}
+ if(!st.c[0]||!st.c[0].p){/* sin cámara todavía: se queda donde está */}
+ else if((st.cam==='claves'||st.cam==='fija')&&st.c[0].q){const ks=st.cam==='fija'?[st.c[0]]:st.c;lerpK(ks,t,(a,b,k)=>{shot.position.copy(V(a.p).lerp(V(b.p),k));shot.quaternion.copy(new THREE.Quaternion(...a.q).slerp(new THREE.Quaternion(...(b.q||a.q)),k))})}
+ else if(st.cam==='mira'){shot.position.copy(V(st.c[0].p));shot.lookAt(ojosDe())}
+ else if(st.cam==='acompana'){if(!offset){const b0=sobreSuelo(V(st.b[0].p));offset=V(st.c[0].p).sub(b0)}shot.position.copy(p.clone().add(offset));shot.lookAt(ojosDe())}
+ luc.position.copy(lerpK(st.f,t,(a,b,k)=>V(a.p).lerp(V(b.p),k)));lucLuz.intensity=st.lucOn?3:0;lucBola.visible=st.lucOn;
+ $('#tc').textContent=t.toFixed(1)+' s'}
+function marcas(){const D=st.dur;$('#keys').innerHTML=st.b.map(k=>`<b style="left:${k.t/D*100}%"></b>`).join('')+(st.cam==='claves'?st.c:[]).map(k=>`<b class="c" style="left:${k.t/D*100}%"></b>`).join('')}
+function lente(){shot.fov=2*Math.atan(24/(2*+$('#lens').value))*180/Math.PI;shot.updateProjectionMatrix();shotHelper.update()}
+function camModo(m,silencio){st.cam=m;offset=null;document.querySelectorAll('#camModos button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===m));pose(+$('#t').value);marcas();if(!silencio)guardar()}
+document.querySelectorAll('#camModos button').forEach(b=>b.onclick=()=>camModo(b.dataset.m));
+$('#lens').onchange=()=>{lente();guardar()};$('#edad').onchange=()=>{pose(+$('#t').value);guardar()};
+function duracion(n){n=Math.max(1,Math.min(30,Math.round(n)));const o=st.dur;if(![...$('#dur').options].some(x=>+x.value===n)){const op=document.createElement('option');op.value=n;op.textContent=n+' s';$('#dur').add(op)}for(const ks of [st.b,st.c,st.f])ks.forEach(k=>k.t=+(k.t*n/o).toFixed(2));st.dur=n;$('#dur').value=n;$('#t').max=n;marcas();guardar()}
+$('#dur').onchange=()=>duracion(+$('#dur').value);
+$('#lucOn').onclick=()=>{st.lucOn=!st.lucOn;$('#lucOn').setAttribute('aria-pressed',st.lucOn);pose(+$('#t').value);guardar()};
+
+/* ---------- Mover a mano ---------- */
+const tc=new TransformControls(view,renderer.domElement);scene.add(tc);tc.setSize(0.8);
+tc.addEventListener('dragging-changed',e=>{orbit.enabled=!e.value;if(!e.value)fijar()});
+let sel='b';const objs={b:balam,c:shot,f:luc};
+function elegir(k){sel=k;tc.attach(objs[k]);['B','C','F'].forEach(x=>$('#sel'+x).setAttribute('aria-pressed',x.toLowerCase()===k))}
+$('#selB').onclick=()=>elegir('b');$('#selC').onclick=()=>elegir('c');$('#selF').onclick=()=>elegir('f');
+$('#modoT').onclick=()=>{tc.setMode('translate');$('#modoT').setAttribute('aria-pressed',true);$('#modoR').setAttribute('aria-pressed',false)};
+$('#modoR').onclick=()=>{tc.setMode('rotate');$('#modoR').setAttribute('aria-pressed',true);$('#modoT').setAttribute('aria-pressed',false)};
+function ponerClave(quien,t,k){const ks=st[quien];k.t=+t.toFixed(2);const i=ks.findIndex(x=>Math.abs(x.t-k.t)<0.05);if(i>=0)ks[i]=k;else{ks.push(k);ks.sort((a,b)=>a.t-b.t)}}
+function fijar(){const t=+$('#t').value,o=objs[sel];
+ if(sel==='c'){const k={p:o.position.toArray(),q:o.quaternion.toArray()};if(st.cam==='claves')ponerClave('c',t,k);else{st.c[0]={t:0,...k};offset=null}}
+ else{const k={p:o.position.toArray()};if(sel==='b')k.ry=o.rotation.y;ponerClave(sel,t,k)}
+ marcas();pose(t);guardar()}
+$('#clave').onclick=fijar;
+$('#borrar').onclick=()=>{const t=+$('#t').value,ks=st[sel];if(ks.length<2)return;const i=ks.findIndex(x=>Math.abs(x.t-t)<0.05);if(i>=0){ks.splice(i,1);marcas();pose(t);guardar()}};
+$('#aqui').onclick=()=>{shot.position.copy(view.position);shot.quaternion.copy(view.quaternion);const s0=sel;sel='c';fijar();sel=s0};
+
+/* ---------- Tiempo ---------- */
+let playing=false,last=0;
+$('#t').oninput=()=>pose(+$('#t').value);
+$('#play').onclick=()=>{playing=!playing;$('#play').textContent=playing?'Pausa':'Reproducir';last=performance.now();if(playing&&+$('#t').value>=st.dur){$('#t').value=0}};
+addEventListener('keydown',e=>{const tg=e.target.tagName;if(tg==='TEXTAREA'||tg==='SELECT'||(tg==='INPUT'&&e.target.type!=='range'))return;if(e.code==='Space'){e.preventDefault();$('#play').click()}if(e.key==='Escape')$('#modal').classList.remove('open')});
+let desde=false;$('#verC').onclick=()=>{desde=!desde;$('#verC').setAttribute('aria-pressed',desde);$('#verC').textContent=desde?'Ver el set':'Ver desde la cámara'};
+
+/* ---------- Ficha y cuadros ---------- */
+function lado(p){const v=p.clone().project(shot);return {x:v.x,en:v.x<-0.33?'left third':v.x>0.33?'right third':'center',es:v.x<-0.33?'tercio izquierdo':v.x>0.33?'tercio derecho':'centro',dentro:Math.abs(v.x)<=1&&Math.abs(v.y)<=1&&v.z<1}}
+function ficha(){const D=st.dur,t0=+$('#t').value;pose(0);shot.updateMatrixWorld();const a=lado(ojosDe());pose(D);shot.updateMatrixWorld();const b=lado(ojosDe());pose(t0);
+ const dx=b.x-a.x,quieto=Math.abs(dx)<0.15,dir=quieto?'casi no cambia de lado':dx<0?'se mueve de derecha a izquierda':'se mueve de izquierda a derecha',dirEn=quieto?'keeps his place in the frame':dx<0?'walks from the right side of the frame toward the left side':'walks from the left side of the frame toward the right side';
+ const edad={0.55:'cachorro',0.8:'adolescente',1:'adulto'}[st.edad],edadEn={0.55:'a small young jaguar cub, clearly a cub and never a grown jaguar',0.8:'an adolescent jaguar',1:'an adult jaguar'}[st.edad];
+ const horaEn={amanecer:'dawn, low warm sun from the left',mediodia:'midday, high sun filtered through the canopy',atardecer:'sunset, low orange sun',noche:'night, faint cold moonlight'}[hora];
+ const camEs={fija:'fija',mira:'fija en su lugar, gira siguiendo a Balam',acompana:'viaja con Balam a la misma distancia',claves:`se mueve entre ${st.c.length} claves`}[st.cam];
+ const camEn={fija:'Fixed camera, no camera movement: no pan, no tilt, no push in, no zoom.',mira:'The camera stays in place and slowly pans to follow him; it does not travel.',acompana:'The camera travels alongside him at a constant distance, smoothly.',claves:'The camera moves slowly and smoothly, as in the reference.'}[st.cam];
+ const plano=st.lens<=24?'Wide shot':st.lens>=85?'Close shot':st.lens>=50?'Medium shot':'Medium wide shot';
+ const avisos=[];if(!a.dentro)avisos.push('Balam empieza fuera del cuadro');if(!b.dentro)avisos.push('Balam termina fuera del cuadro');
+ const txt=`FICHA DE TOMA · ${DIAS[pos.dia].nom} · Escena ${DIAS[pos.dia].escenas[pos.esc].n} · ${toma()[0]}: ${toma()[1]}
+Duración: ${D} s · Lente: ${st.lens} mm · Luz: ${LUCES[hora].nom} · Edad: ${edad}
+Cámara: ${camEs}
+Balam empieza en el ${a.es} y termina en el ${b.es}; ${dir}.
+Luciérnaga: ${st.lucOn?'encendida':'apagada'}${avisos.length?'\nAvisos: '+avisos.join('; '):''}
+
+TEXTO BASE PARA VIDEO EXPRESS
+${camEn} ${plano}, ${st.lens} mm lens. Light: ${horaEn}${st.lucOn?'; a single firefly glows softly near him and is the only other source of light':''}. Balam, ${edadEn}, with real rosettes (never loose spots) and one split rosette above his right eye, firm, never plush, four legs, animal anatomy only. He starts in the ${a.en} of the frame and ends in the ${b.en}; he ${dirEn}. One action only over ${D} seconds.`;
+ $('#out').value=txt;return txt}
+$('#ficha').onclick=ficha;
+$('#copiar').onclick=async()=>{const t=$('#out').value||ficha();try{await navigator.clipboard.writeText(t);$('#copiar').textContent='Copiado'}catch(e){$('#out').select();$('#copiar').textContent='Selecciónalo y copia'}setTimeout(()=>$('#copiar').textContent='Copiar',1800)};
+function captura(t){pose(t);shot.updateMatrixWorld();const w=1280,h=720,rt=new THREE.WebGLRenderTarget(w,h);const cv=document.createElement('canvas');cv.width=w;cv.height=h;
+ shotHelper.visible=tc.visible=camBody.visible=false;renderer.setRenderTarget(rt);renderer.render(scene,shot);const px=new Uint8Array(w*h*4);renderer.readRenderTargetPixels(rt,0,0,w,h,px);renderer.setRenderTarget(null);shotHelper.visible=tc.visible=camBody.visible=true;
+ const ctx=cv.getContext('2d'),img=ctx.createImageData(w,h);for(let y=0;y<h;y++)img.data.set(px.subarray((h-1-y)*w*4,(h-y)*w*4),y*w*4);ctx.putImageData(img,0,0);rt.dispose();return cv.toDataURL('image/png')}
+$('#cuadros').onclick=()=>{const t0=+$('#t').value,a=captura(0),b=captura(st.dur);pose(t0);$('#imgs').innerHTML=`<p class="note">Cuadro inicial · ${toma()[0]}</p><img alt="Cuadro inicial" src="${a}"><p class="note">Cuadro final</p><img alt="Cuadro final" src="${b}">`;$('#modalNota').textContent='Úsalas como primer y último cuadro.';$('#bajar').innerHTML='';ofrecer(aBlob(a),'png','Guardar cuadro inicial',' inicio');ofrecer(aBlob(b),'png','Guardar cuadro final',' final');$('#modal').classList.add('open')};
+$('#cerrar').onclick=()=>$('#modal').classList.remove('open');
+
+/* ---------- Claude ejecuta instrucciones ---------- */
+const lugaresTxt=Object.keys(LUG).join(', ');
+const herramientas=[
+ {name:'balam_clave',description:'Pone una clave de Balam: en el segundo indicado está en un lugar con nombre o en coordenadas x,z del set. Usar varias claves para que camine.',inputSchema:{type:'object',properties:{segundo:{type:'number'},lugar:{type:'string',description:'Uno de: '+lugaresTxt},x:{type:'number'},z:{type:'number'},mira_a:{type:'string',description:'Opcional, si está quieto: lugar hacia donde mira'}},required:['segundo']},
+  execute:({segundo,lugar,x,z,mira_a})=>{const p=lugar&&LUG[lugar]?P(lugar):[x??0,H(x??0,z??0),z??0];const k={p};if(mira_a&&LUG[mira_a]){const q=P(mira_a);k.ry=Math.atan2(-(q[2]-p[2]),q[0]-p[0])}ponerClave('b',Math.max(0,Math.min(st.dur,segundo)),k);return 'ok'}},
+ {name:'balam_borrar_claves',description:'Borra todas las claves de Balam para empezar su recorrido de nuevo.',inputSchema:{type:'object',properties:{}},execute:()=>{st.b=[];return 'ok'}},
+ {name:'camara',description:'Coloca la cámara de la toma. cerca_de: un lugar; altura: metros sobre el suelo (0.3 cachorro a ras de suelo, 0.7 adulto, 2 a 4 vista general); distancia: metros desde ese lugar; lado: izquierda, derecha, frente (hacia el sur), espalda (hacia el norte); mira_a: un lugar o "balam". Para la cámara por claves se indica segundo.',inputSchema:{type:'object',properties:{cerca_de:{type:'string'},altura:{type:'number'},distancia:{type:'number'},lado:{type:'string'},mira_a:{type:'string'},segundo:{type:'number'}},required:['cerca_de']},
+  execute:({cerca_de,altura=1.5,distancia=6,lado='espalda',mira_a='balam',segundo})=>{const base=LUG[cerca_de]?P(cerca_de):P('terraza');const off={izquierda:[-1,0],derecha:[1,0],frente:[0,-1],espalda:[0,1]}[lado]||[0,1];
+   const x=base[0]+off[0]*distancia,z=base[2]+off[1]*distancia;shot.position.set(x,H(x,z)+altura,z);
+   if(mira_a==='balam'||!LUG[mira_a])shot.lookAt(ojosDe());else{const q=P(mira_a);shot.lookAt(q[0],q[1]+1,q[2])}
+   const k={p:shot.position.toArray(),q:shot.quaternion.toArray()};if(st.cam==='claves'&&typeof segundo==='number')ponerClave('c',segundo,k);else{st.c[0]={t:0,...k};offset=null}return 'ok'}},
+ {name:'modo_camara',description:'Cómo se porta la cámara: fija, mira (se queda y gira siguiendo a Balam), acompana (viaja con él), claves.',inputSchema:{type:'object',properties:{modo:{type:'string',enum:['fija','mira','acompana','claves']}},required:['modo']},execute:({modo})=>{camModo(modo,true);return 'ok'}},
+ {name:'ajustes',description:'Cambia duración (cualquier número entero de 1 a 30 s), lente (18, 24, 35, 50, 85), luz (amanecer, mediodia, atardecer, noche), edad (cachorro, adolescente, adulto) y luciérnaga encendida o apagada.',inputSchema:{type:'object',properties:{duracion:{type:'number'},lente:{type:'number'},luz:{type:'string'},edad:{type:'string'},luciernaga:{type:'boolean'}}},
+  execute:({duracion:d,lente:l,luz:lz,edad:e,luciernaga})=>{if(d>=1&&d<=30)duracion(d);if(l){$('#lens').value=String(l);lente()}if(lz)luz(lz);if(e){$('#edad').value={cachorro:'0.55',adolescente:'0.8',adulto:'1'}[e]||'0.55'}if(typeof luciernaga==='boolean')st.lucOn=luciernaga;return 'ok'}},
+ {name:'luciernaga_clave',description:'Pone la luciérnaga en un lugar o coordenadas en un segundo; con varias claves vuela.',inputSchema:{type:'object',properties:{segundo:{type:'number'},lugar:{type:'string'},x:{type:'number'},y:{type:'number'},z:{type:'number'}},required:['segundo']},
+  execute:({segundo,lugar,x,y,z})=>{const p=lugar&&LUG[lugar]?P(lugar):[x??30,0,z??0];p[1]=(y??(p[1]+1.5));ponerClave('f',segundo,{p});st.lucOn=true;return 'ok'}}];
+const sistema=`Eres el asistente de previz del corto Balam. El director te da una instrucción en español para la toma abierta y tú la ejecutas con las herramientas; no escribes código.
+El set: la cueva está a la derecha del cuadro (x positivo); su boca mira a la izquierda hacia una terraza; de la terraza baja una cuesta a la izquierda, pasa por una piedra pequeña y llega a una laguna. La roca está lejos a la izquierda; el peñasco, detrás de la cueva; el valle y la montaña al fondo, al sur (z negativo). Unidades en metros; un cachorro mide menos de un metro.
+Lugares con nombre: ${lugaresTxt}.
+Reglas: salir de la cueva o ir es de derecha a izquierda; regresar es de izquierda a derecha, subiendo. Para el generador conviene cámara fija salvo que el director pida otra cosa.
+Al terminar, responde en una o dos frases en español qué hiciste, sin emojis.`;
+let sample=null;const CL=window.claude;
+CL&&CL.use&&CL.use('sample').then(s=>{sample=s;if(!s)$('#hacer').disabled=true}).catch(()=>{});
+let dict=null;
+CL&&CL.use&&CL.use('dictation').then(d=>{dict=d;if(!d)return;$('#mic').hidden=false;d.onPartial(({text})=>{$('#orden').dataset.partial=text});d.onFinal(({text})=>{$('#orden').value=($('#orden').value+' '+text).trim()});d.onState(({state})=>{$('#mic').textContent=state==='listening'?'Detener':'Dictar';$('#mic').setAttribute('aria-pressed',state==='listening')})}).catch(()=>{});
+$('#mic').onclick=()=>{if(!dict)return;if($('#mic').getAttribute('aria-pressed')==='true')dict.stop().catch(()=>{});else dict.start().catch(()=>{})};
+$('#hacer').onclick=async()=>{const orden=$('#orden').value.trim();if(!orden)return;if(!sample){$('#reply').textContent='Desde aquí no se puede llamar a Claude. Usa los controles a mano.';return}
+ const estado=JSON.stringify({toma:toma()[1],duracion:st.dur,camara:st.cam,luz:hora,edad:$('#edad').selectedOptions[0].textContent,balam_claves:st.b.map(k=>({t:k.t,x:+k.p[0].toFixed(1),z:+k.p[2].toFixed(1)})),luciernaga_claves:st.f.map(k=>({t:k.t,x:+k.p[0].toFixed(1),y:+k.p[1].toFixed(1),z:+k.p[2].toFixed(1)})),camara_inicio:st.c[0]?st.c[0].p.map(v=>+v.toFixed(1)):null,toma_anterior:(()=>{const a=anterior();if(!a)return null;const fb=a.b[a.b.length-1],ff=a.f[a.f.length-1];return{balam_final:{x:+fb.p[0].toFixed(1),z:+fb.p[2].toFixed(1)},luciernaga_final:ff?{x:+ff.p[0].toFixed(1),y:+ff.p[1].toFixed(1),z:+ff.p[2].toFixed(1)}:null,luz:a.hora,lente:a.lens}})()});
+ $('#hacer').disabled=true;$('#reply').textContent='Pensando…';
+ try{const r=await sample([{role:'user',content:`${sistema}\n\nEstado de la toma (coordenadas del set en metros; para que las tomas se encadenen como un solo plano secuencia, empieza donde terminó la toma anterior salvo que el director diga otra cosa): ${estado}\n\nInstrucción del director: ${orden}`}],{tools:herramientas,modelTier:'default',cache:false});
+  st.b.sort((a,b)=>a.t-b.t);if(!st.b.length)st.b=[{t:0,p:P('fondo_cueva')}];$('#lucOn').setAttribute('aria-pressed',st.lucOn);marcas();$('#t').value=0;pose(0);guardar();$('#reply').textContent=r.text||'Listo.'}
+ catch(e){$('#reply').textContent=e&&e.code==='rate_limited'?'Claude está ocupado; intenta en un momento.':e&&e.code==='not_granted'?'Sin permiso para llamar a Claude desde esta página.':'No se pudo: '+(e&&e.message||'error')}
+ finally{$('#hacer').disabled=false}};
+
+
+/* ---------- Grabar el animatic: lo que ve la cámara, de 0 al final ---------- */
+const recCanvas=document.createElement('canvas');recCanvas.width=1280;recCanvas.height=720;
+const recR=new THREE.WebGLRenderer({canvas:recCanvas,antialias:true,preserveDrawingBuffer:true});recR.shadowMap.enabled=true;
+let grabando=null,downloads=null;CL&&CL.use&&CL.use('downloads').then(d=>{downloads=d}).catch(()=>{});
+function nombre(ext,suf=''){return `Balam ${tomaId()}${suf} ${toma()[1].replace(/[^\p{L}\p{N} ]/gu,'').slice(0,40)}.${ext}`}
+function aBlob(u){const [h,d]=u.split(',');const bin=atob(d),a=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)a[i]=bin.charCodeAt(i);return new Blob([a],{type:h.slice(5,h.indexOf(';'))})}
+function ofrecer(blob,ext,label,suf=''){const box=$('#bajar');const b=document.createElement('button');b.textContent=label;b.onclick=async()=>{if(!downloads){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=nombre(ext,suf);document.body.appendChild(a);a.click();a.remove();b.textContent='Descargado';return}try{await downloads.save({filename:nombre(ext,suf),data:blob});b.textContent='Guardado'}catch(e){b.textContent='No se guardó'}};box.appendChild(b)}
+$('#grabar').onclick=()=>{if(grabando)return;if(!recCanvas.captureStream||typeof MediaRecorder==='undefined'){$('#grabEstado').textContent='Este navegador no puede grabar.';return}
+ const stream=recCanvas.captureStream(30);const tipo=['video/webm;codecs=vp9','video/webm'].find(t=>MediaRecorder.isTypeSupported(t))||'';const mr=new MediaRecorder(stream,tipo?{mimeType:tipo,videoBitsPerSecond:6e6}:{});const partes=[];
+ mr.ondataavailable=e=>{if(e.data.size)partes.push(e.data)};
+ mr.onstop=()=>{const blob=new Blob(partes,{type:'video/webm'});const url=URL.createObjectURL(blob);$('#imgs').innerHTML='';const v=document.createElement('video');v.src=url;v.controls=true;v.autoplay=true;v.style.maxWidth='100%';$('#imgs').append(v);$('#modalNota').textContent=`Animatic de ${toma()[0]}, ${st.dur} s, lo que ve la cámara de la toma.`;$('#bajar').innerHTML='';ofrecer(blob,'webm','Guardar el animatic');$('#modal').classList.add('open');$('#grabEstado').textContent='';grabando=null};
+ grabando={t0:performance.now(),mr};$('#grabEstado').textContent='Grabando…';playing=false;$('#play').textContent='Reproducir';$('#t').value=0;pose(0);mr.start()};
+function cuadroGrabacion(now){const t=Math.min(st.dur,(now-grabando.t0)/1000);$('#t').value=t;pose(t);shotHelper.visible=tc.visible=camBody.visible=false;recR.render(scene,shot);shotHelper.visible=tc.visible=camBody.visible=true;if(t>=st.dur){grabando.mr.stop();grabando.fin=true}}
+
+/* ---------- Render ---------- */
+function size(){const r=stage.getBoundingClientRect();renderer.setSize(r.width,r.height,false);view.aspect=r.width/r.height;view.updateProjectionMatrix()}
+new ResizeObserver(size).observe(stage);
+function loop(now){requestAnimationFrame(loop);
+ if(grabando&&!grabando.fin)cuadroGrabacion(now);
+ else if(playing&&st){let t=+$('#t').value+(now-last)/1000;last=now;if(t>=st.dur){t=st.dur;playing=false;$('#play').textContent='Reproducir'}$('#t').value=t;pose(t)}else last=now;
+ if(tc.dragging&&sel==='b')sobreSuelo(balam.position);
+ shotHelper.update();const r=stage.getBoundingClientRect(),W=r.width,Hh=r.height;
+ renderer.setScissorTest(false);renderer.setViewport(0,0,W,Hh);
+ if(desde){shotHelper.visible=tc.visible=camBody.visible=false;renderer.render(scene,shot);shotHelper.visible=tc.visible=camBody.visible=true;return}
+ const a0=amb.intensity;amb.intensity=Math.max(a0,0.9);renderer.render(scene,view);amb.intensity=a0;
+ const pw=Math.min(W*0.42,520),ph=pw*9/16,px=W-pw-12,py=Hh-ph-12;
+ shotHelper.visible=tc.visible=camBody.visible=false;renderer.setScissorTest(true);renderer.setScissor(px,py,pw,ph);renderer.setViewport(px,py,pw,ph);renderer.render(scene,shot);renderer.setScissorTest(false);shotHelper.visible=tc.visible=camBody.visible=true}
+size();abrir();elegir('b');requestAnimationFrame(loop);
+
+/* ---------- Mando para Claude desde el navegador (fuera de claude.ai) ---------- */
+window.PV={
+ herr(n,a){const h=herramientas.find(x=>x.name===n);if(!h)return 'no existe '+n;const r=h.execute(a||{});this.listo();return r},
+ listo(){st.b.sort((a,b)=>a.t-b.t);if(!st.b.length)st.b=[{t:0,p:P('fondo_cueva')}];$('#lucOn').setAttribute('aria-pressed',st.lucOn);marcas();$('#t').value=0;pose(0);guardar();return 'ok'},
+ ir(esc,tom){pos.esc=esc;pos.toma=tom;abrir();return toma()[1]},
+ estado(){return JSON.parse(JSON.stringify(st))},
+ poner(cambios){Object.assign(st,cambios);abrir2();return 'ok'},
+ ver(t){$('#t').value=t;pose(t);return t},
+ tomaActual(){return {id:tomaId(),nombre:toma()[1]}},
+ LUG
+};
+function abrir2(){const a=todo();a[tomaId()]=st;try{localStorage.setItem(KEY,JSON.stringify(a))}catch(e){}abrir()}
+</script>
+</body>
+</html>
