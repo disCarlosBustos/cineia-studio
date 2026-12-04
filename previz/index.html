@@ -202,7 +202,7 @@ document.querySelectorAll('#luces button').forEach(b=>b.onclick=()=>{luz(b.datas
 
 
 /* huella pintada en el piso de la entrada y título como objeto del set (provisionales) */
-const huella=new THREE.Group();{const m=new THREE.MeshBasicMaterial({color:0x1c140c});const pad=(x,z,r,sx=1)=>{const c=new THREE.Mesh(new THREE.CircleGeometry(r,16),m);c.rotation.x=-Math.PI/2;c.scale.set(sx,1,1);c.position.set(x,0.03,z);huella.add(c)};
+const huella=new THREE.Group();{const m=new THREE.MeshBasicMaterial({color:0x8a5a2e});const pad=(x,z,r,sx=1)=>{const c=new THREE.Mesh(new THREE.CircleGeometry(r,16),m);c.rotation.x=-Math.PI/2;c.scale.set(sx,1,1);c.position.set(x,0.03,z);huella.add(c)};
  pad(0,0,0.32,1.2);pad(-0.42,-0.3,0.11);pad(-0.5,-0.05,0.11);pad(-0.48,0.2,0.11);pad(-0.36,0.42,0.11)}
 huella.position.set(29.5,18,-0.2);scene.add(huella);
 const titulo=(()=>{const c=document.createElement('canvas');c.width=1024;c.height=256;const g=c.getContext('2d');g.fillStyle='#d4a548';g.font='600 170px Georgia, serif';g.textAlign='center';g.textBaseline='middle';g.fillText('B A L A M',512,136);
@@ -237,6 +237,7 @@ function pose(t){if(!st)return;
  else if(st.cam==='mira'){shot.position.copy(V(st.c[0].p));shot.lookAt(ojosDe())}
  else if(st.cam==='acompana'){if(!offset){const b0=sobreSuelo(V(st.b[0].p));offset=V(st.c[0].p).sub(b0)}shot.position.copy(p.clone().add(offset));shot.lookAt(ojosDe())}
  luc.position.copy(lerpK(st.f,t,(a,b,k)=>V(a.p).lerp(V(b.p),k)));lucLuz.intensity=st.lucOn?(st.lucI??3):0;lucBola.visible=st.lucOn;
+ if(titulo.visible){const a=Math.min(1,Math.max(0,(t-6)/1.5))*Math.min(1,Math.max(0,(st.dur-0.5-t)/1.2));titulo.material.opacity=a}
  $('#tc').textContent=t.toFixed(1)+' s'}
 function marcas(){const D=st.dur;$('#keys').innerHTML=st.b.map(k=>`<b style="left:${k.t/D*100}%"></b>`).join('')+(st.cam==='claves'?st.c:[]).map(k=>`<b class="c" style="left:${k.t/D*100}%"></b>`).join('')}
 function lente(){shot.fov=2*Math.atan(24/(2*+$('#lens').value))*180/Math.PI;shot.updateProjectionMatrix();shotHelper.update()}
