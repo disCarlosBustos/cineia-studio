@@ -162,7 +162,7 @@ const gGeo=new THREE.PlaneGeometry(170,130,68,52);gGeo.rotateX(-Math.PI/2);
 {const p=gGeo.attributes.position;for(let i=0;i<p.count;i++)p.setY(i,H(p.getX(i),p.getZ(i)));gGeo.computeVertexNormals()}
 const ground=new THREE.Mesh(gGeo,new THREE.MeshLambertMaterial({color:0x2d2a20}));ground.receiveShadow=true;scene.add(ground);
 scene.add(new THREE.LineSegments(new THREE.WireframeGeometry(gGeo),new THREE.LineBasicMaterial({color:0x3e382a,transparent:true,opacity:.45})));
-solid(new THREE.SphereGeometry(9,14,10,Math.PI*0.62,Math.PI*1.76,0,Math.PI/2),0x5a5246,[35,18,0]); /* la cueva, abierta hacia la izquierda */
+const cueva=solid(new THREE.SphereGeometry(9,14,10,Math.PI*0.62,Math.PI*1.76,0,Math.PI/2),0x3a342c,[35,18,0]);cueva.material.side=THREE.DoubleSide; /* la cueva, abierta hacia la izquierda */
 const vereda=['terraza','cuesta_alta','piedra','cuesta_baja','orilla'].map(k=>{const p=P(k);return new THREE.Vector3(p[0],p[1]+0.08,p[2])});
 scene.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(new THREE.CatmullRomCurve3(vereda).getPoints(50)),new THREE.LineBasicMaterial({color:0xc9a24a})));
 solid(new THREE.DodecahedronGeometry(0.6,0),0x7d7466,[5,H(5,2)+0.4,2]); /* la piedra de la cuesta, de unos 50 cm */
