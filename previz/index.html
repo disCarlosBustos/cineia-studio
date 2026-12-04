@@ -88,7 +88,10 @@ textarea{width:100%;background:#0b0907;border:1px solid var(--line);border-radiu
 
     <h2>Qué mueves a mano</h2>
     <div class="row"><button id="selB" aria-pressed="true">Balam</button><button id="selC" aria-pressed="false">Cámara</button><button id="selF" aria-pressed="false">Luciérnaga</button></div>
-    <div class="row" style="margin-top:6px"><button id="modoT" aria-pressed="true">Mover</button><button id="modoR" aria-pressed="false">Girar</button></div>
+    <div class="row" style="margin-top:6px"><button id="modoT" aria-pressed="true">Mover</button><button id="modoR" aria-pressed="false">Girar</button><button id="modoS" aria-pressed="false">Tamaño</button></div>
+    <p class="hint" style="margin:8px 0 4px">Utilería del set (queda igual en todas las tomas):</p>
+    <div class="row" id="utileria"></div>
+    <div class="row"><button id="masPiedra">Agregar piedra</button><button id="quitaPiedra">Quitar piedra elegida</button></div>
     <div class="row" style="margin-top:6px"><button id="clave">Fijar clave en este segundo</button><button id="borrar">Quitar clave</button></div>
     <p class="note">Como en animación: fijas una clave, avanzas el tiempo, mueves y fijas otra. Balam va de una a otra y mira hacia donde camina.</p>
 
@@ -207,8 +210,7 @@ document.querySelectorAll('#luces button').forEach(b=>b.onclick=()=>{luz(b.datas
 
 
 
-/* piedras del fondo de la cueva, detrás de las cuales duerme Balam */
-for(const [x,z,r,h] of [[34.3,-1.3,0.7,0.9],[34.4,0.75,0.6,0.75],[33.5,1.6,0.45,0.5],[36.9,-1.6,0.45,0.5]]){const g=new THREE.DodecahedronGeometry(r,0);const m=solid(g,0x4a4238,[x,18+h*0.45,z]);m.scale.y=h/r}
+/* las piedras ahora son utilería movible: ver «Utilería del set» */
 
 /* losa con grabado de un jaguar en la pared de la cueva: solo se ve cuando la alumbra la luciérnaga */
 const grabado=(()=>{const c=document.createElement('canvas');c.width=1024;c.height=640;const g=c.getContext('2d');
@@ -226,6 +228,16 @@ const grabado=(()=>{const c=document.createElement('canvas');c.width=1024;c.heig
  const losa=new THREE.Group();const piedra=new THREE.Mesh(new THREE.BoxGeometry(1.6,1.05,0.25),new THREE.MeshLambertMaterial({color:0x4a4238,flatShading:true}));losa.add(piedra);
  const cara=new THREE.Mesh(new THREE.PlaneGeometry(1.48,0.93),new THREE.MeshLambertMaterial({map:tx}));cara.position.z=0.13;losa.add(cara);
  losa.position.set(35.9,18.75,-3.0);losa.rotation.y=-0.45;scene.add(losa);return losa})();
+
+/* ---------- Utilería del set: piedras y grabado, movibles a mano, guardadas aparte de las tomas ---------- */
+const SETKEY='balam-previz-set';const UTIL={};
+function nuevaPiedra(id,p,sc){const m=solid(new THREE.DodecahedronGeometry(0.5,0),0x4a4238,p);m.scale.set(...sc);UTIL[id]=m;return m}
+function guardarSet(){const o={};for(const [k,m] of Object.entries(UTIL))o[k]={p:m.position.toArray(),r:[m.rotation.x,m.rotation.y,m.rotation.z],s:m.scale.toArray()};try{localStorage.setItem(SETKEY,JSON.stringify(o))}catch(e){}LUG.grabado=[grabado.position.x,grabado.position.z]}
+UTIL.grabado=grabado;
+{let g=null;try{g=JSON.parse(localStorage.getItem(SETKEY))}catch(e){}
+ if(!g){nuevaPiedra('piedra1',[33.5,18.22,1.6],[0.9,1,0.9]);nuevaPiedra('piedra2',[36.9,18.22,-1.6],[0.9,1,0.9])}
+ else for(const [k,v] of Object.entries(g)){const m=UTIL[k]||(k.startsWith('piedra')?nuevaPiedra(k,v.p,v.s):null);if(!m)continue;m.position.fromArray(v.p);m.rotation.set(...v.r);m.scale.fromArray(v.s)}
+ LUG.grabado=[grabado.position.x,grabado.position.z]}
 /* huella pintada en el piso de la entrada y título como objeto del set (provisionales) */
 const huella=new THREE.Group();{const m=new THREE.MeshBasicMaterial({color:0x8a5a2e});const pad=(x,z,r,sx=1)=>{const c=new THREE.Mesh(new THREE.CircleGeometry(r,16),m);c.rotation.x=-Math.PI/2;c.scale.set(sx,1,1);c.position.set(x,0.03,z);huella.add(c)};
  pad(0,0,0.32,1.2);pad(-0.42,-0.3,0.11);pad(-0.5,-0.05,0.11);pad(-0.48,0.2,0.11);pad(-0.36,0.42,0.11)}
@@ -285,12 +297,17 @@ $('#lucOn').onclick=()=>{st.lucOn=!st.lucOn;$('#lucOn').setAttribute('aria-press
 const tc=new TransformControls(view,renderer.domElement);scene.add(tc);tc.setSize(0.8);
 tc.addEventListener('dragging-changed',e=>{orbit.enabled=!e.value;if(!e.value)fijar()});
 let sel='b';const objs={b:balam,c:shot,f:luc};
-function elegir(k){sel=k;tc.attach(objs[k]);['B','C','F'].forEach(x=>$('#sel'+x).setAttribute('aria-pressed',x.toLowerCase()===k))}
+function elegir(k){sel=k;tc.attach(objs[k]||UTIL[k]);['B','C','F'].forEach(x=>$('#sel'+x).setAttribute('aria-pressed',x.toLowerCase()===k));document.querySelectorAll('#utileria button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.u===k))}
+function pintarUtil(){let n=0;$('#utileria').innerHTML=Object.keys(UTIL).map(k=>`<button data-u="${k}" aria-pressed="${k===sel}">${k==='grabado'?'Grabado':'Piedra '+(++n)}</button>`).join('');document.querySelectorAll('#utileria button').forEach(b=>b.onclick=()=>elegir(b.dataset.u))}
+pintarUtil();
+$('#masPiedra').onclick=()=>{let i=1;while(UTIL['piedra'+i])i++;const t=new THREE.Vector3();view.getWorldDirection(t);const p=view.position.clone().addScaledVector(t,4);p.y=H(p.x,p.z)+0.22;nuevaPiedra('piedra'+i,p.toArray(),[0.9,1,0.9]);guardarSet();pintarUtil();elegir('piedra'+i)};
+$('#quitaPiedra').onclick=()=>{if(!sel.startsWith('piedra'))return;const m=UTIL[sel];tc.detach();scene.remove(m);delete UTIL[sel];guardarSet();pintarUtil();elegir('b')};
+$('#modoS').onclick=()=>{tc.setMode('scale');['T','R','S'].forEach(x=>$('#modo'+x).setAttribute('aria-pressed',x==='S'))};
 $('#selB').onclick=()=>elegir('b');$('#selC').onclick=()=>elegir('c');$('#selF').onclick=()=>elegir('f');
-$('#modoT').onclick=()=>{tc.setMode('translate');$('#modoT').setAttribute('aria-pressed',true);$('#modoR').setAttribute('aria-pressed',false)};
-$('#modoR').onclick=()=>{tc.setMode('rotate');$('#modoR').setAttribute('aria-pressed',true);$('#modoT').setAttribute('aria-pressed',false)};
+$('#modoT').onclick=()=>{tc.setMode('translate');['T','R','S'].forEach(x=>$('#modo'+x).setAttribute('aria-pressed',x==='T'))};
+$('#modoR').onclick=()=>{tc.setMode('rotate');['T','R','S'].forEach(x=>$('#modo'+x).setAttribute('aria-pressed',x==='R'))};
 function ponerClave(quien,t,k){const ks=st[quien];k.t=+t.toFixed(2);const i=ks.findIndex(x=>Math.abs(x.t-k.t)<0.05);if(i>=0)ks[i]=k;else{ks.push(k);ks.sort((a,b)=>a.t-b.t)}}
-function fijar(){const t=+$('#t').value,o=objs[sel];
+function fijar(){if(UTIL[sel]){guardarSet();return}const t=+$('#t').value,o=objs[sel];
  if(sel==='c'){const k={p:o.position.toArray(),q:o.quaternion.toArray()};if(st.cam==='claves')ponerClave('c',t,k);else{st.c[0]={t:0,...k};offset=null}}
  else{const k={p:o.position.toArray()};if(sel==='b')k.ry=o.rotation.y;ponerClave(sel,t,k)}
  marcas();pose(t);guardar()}
@@ -405,6 +422,8 @@ window.PV={
  poner(cambios){Object.assign(st,cambios);abrir2();return 'ok'},
  ver(t){$('#t').value=t;pose(t);return t},
  tomaActual(){return {id:tomaId(),nombre:toma()[1]}},
+ utileria(){return Object.fromEntries(Object.entries(UTIL).map(([k,m])=>[k,m.position.toArray().map(v=>+v.toFixed(2))]))},
+ moverUtil(k,x,z,y){const m=UTIL[k];if(!m)return 'no existe';m.position.set(x,y??H(x,z)+(k==='grabado'?0.75:0.22),z);guardarSet();return 'ok'},
  LUG
 };
 function abrir2(){const a=todo();a[tomaId()]=st;try{localStorage.setItem(KEY,JSON.stringify(a))}catch(e){}abrir()}
