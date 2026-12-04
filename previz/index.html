@@ -154,7 +154,7 @@ const orbit=new OrbitControls(view,renderer.domElement);orbit.target.set(6,8,-6)
 /* ---------- El set, en líneas ---------- */
 /* Ejes: +X a la derecha de la cámara maestra (la cueva); -Z al fondo, el sur, de donde llega la amenaza */
 const H=(x,z)=>{let h=x<=-6?0:x>=20?18:(x+6)/26*18;const d=Math.hypot(x+14,z-4);if(d<8)h=Math.min(h,0)-1.2*(1-(d/8)**2);return h};
-const LUG={fondo_cueva:[37,0],grabado:[35.6,-2.7],boca_cueva:[27,0],terraza:[22,0.5],cuesta_alta:[13,2],piedra:[5,3],cuesta_baja:[-2,3.5],orilla:[-7,4],laguna:[-14,4],roca:[-36,-2],penasco:[44,-14],valle:[0,-60],montana:[0,-110]};
+const LUG={fondo_cueva:[37,0],grabado:[35.9,-3.0],boca_cueva:[27,0],terraza:[22,0.5],cuesta_alta:[13,2],piedra:[5,3],cuesta_baja:[-2,3.5],orilla:[-7,4],laguna:[-14,4],roca:[-36,-2],penasco:[44,-14],valle:[0,-60],montana:[0,-110]};
 const P=k=>{const [x,z]=LUG[k];return [x,H(x,z),z]};
 const lineMat=new THREE.LineBasicMaterial({color:0x8a7a5e});
 function solid(geo,color,p,rot){const m=new THREE.Mesh(geo,new THREE.MeshLambertMaterial({color,flatShading:true}));m.position.set(...p);if(rot)m.rotation.set(...rot);m.receiveShadow=m.castShadow=true;m.add(new THREE.LineSegments(new THREE.EdgesGeometry(geo,20),lineMat));scene.add(m);return m}
@@ -208,7 +208,7 @@ document.querySelectorAll('#luces button').forEach(b=>b.onclick=()=>{luz(b.datas
 
 
 /* piedras del fondo de la cueva, detrás de las cuales duerme Balam */
-for(const [x,z,r,h] of [[34.2,-0.9,0.75,0.9],[34.5,0.4,0.6,0.7],[33.6,1.3,0.45,0.5],[35.2,-1.9,0.5,0.6]]){const g=new THREE.DodecahedronGeometry(r,0);const m=solid(g,0x4a4238,[x,18+h*0.45,z]);m.scale.y=h/r}
+for(const [x,z,r,h] of [[34.3,-1.3,0.7,0.9],[34.4,0.75,0.6,0.75],[33.5,1.6,0.45,0.5],[36.9,-1.6,0.45,0.5]]){const g=new THREE.DodecahedronGeometry(r,0);const m=solid(g,0x4a4238,[x,18+h*0.45,z]);m.scale.y=h/r}
 
 /* losa con grabado de un jaguar en la pared de la cueva: solo se ve cuando la alumbra la luciérnaga */
 const grabado=(()=>{const c=document.createElement('canvas');c.width=1024;c.height=640;const g=c.getContext('2d');
@@ -223,9 +223,9 @@ const grabado=(()=>{const c=document.createElement('canvas');c.width=1024;c.heig
  g.lineWidth=8;for(const [x,y] of [[120,90],[260,90],[760,90],[900,90]]){g.strokeRect(x-55,y-45,110,90);g.beginPath();g.arc(x,y,18,0,Math.PI*2);g.stroke()}
  g.strokeRect(40,560,944,30);
  const tx=new THREE.CanvasTexture(c);tx.colorSpace=THREE.SRGBColorSpace;
- const losa=new THREE.Group();const piedra=new THREE.Mesh(new THREE.BoxGeometry(2.6,1.7,0.35),new THREE.MeshLambertMaterial({color:0x4a4238,flatShading:true}));losa.add(piedra);
- const cara=new THREE.Mesh(new THREE.PlaneGeometry(2.4,1.5),new THREE.MeshLambertMaterial({map:tx}));cara.position.z=0.18;losa.add(cara);
- losa.position.set(35.6,18.85,-2.7);losa.rotation.y=-0.35;scene.add(losa);return losa})();
+ const losa=new THREE.Group();const piedra=new THREE.Mesh(new THREE.BoxGeometry(1.6,1.05,0.25),new THREE.MeshLambertMaterial({color:0x4a4238,flatShading:true}));losa.add(piedra);
+ const cara=new THREE.Mesh(new THREE.PlaneGeometry(1.48,0.93),new THREE.MeshLambertMaterial({map:tx}));cara.position.z=0.13;losa.add(cara);
+ losa.position.set(35.9,18.75,-3.0);losa.rotation.y=-0.45;scene.add(losa);return losa})();
 /* huella pintada en el piso de la entrada y título como objeto del set (provisionales) */
 const huella=new THREE.Group();{const m=new THREE.MeshBasicMaterial({color:0x8a5a2e});const pad=(x,z,r,sx=1)=>{const c=new THREE.Mesh(new THREE.CircleGeometry(r,16),m);c.rotation.x=-Math.PI/2;c.scale.set(sx,1,1);c.position.set(x,0.03,z);huella.add(c)};
  pad(0,0,0.32,1.2);pad(-0.42,-0.3,0.11);pad(-0.5,-0.05,0.11);pad(-0.48,0.2,0.11);pad(-0.36,0.42,0.11)}
