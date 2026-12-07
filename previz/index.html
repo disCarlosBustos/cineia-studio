@@ -190,7 +190,7 @@ const patas=[];for(const [x,z] of [[0.55,0.25],[0.55,-0.25],[-0.55,0.25],[-0.55,
 const ojoM=new THREE.MeshBasicMaterial({color:0x86aed0});const ojos=[];for(const z of [0.15,-0.15]){const o=new THREE.Mesh(new THREE.SphereGeometry(0.07,6,6),ojoM);o.position.set(0.67,0.25,z);cabG.add(o);ojos.push(o)}
 scene.add(balam);
 /* postura: ech 0 de pie, 1 echado; cab 0 cabeza apoyada, 1 levantada; ojo 0 cerrados, 1 abiertos */
-function postura(ech=0,cab=1,ojo=1){mu.position.y=-0.62*ech;patas.forEach((g,i)=>{g.rotation.z=ech*(i<2?1.45:1.35)});cabG.rotation.z=-(1-cab)*0.55*(0.4+ech);ojos.forEach(o=>{o.scale.y=Math.max(0.08,ojo);o.visible=ojo>0.12})}
+function postura(ech=0,cab=1,ojo=1,mir=0){cabG.rotation.y=mir;mu.position.y=-0.62*ech;patas.forEach((g,i)=>{g.rotation.z=ech*(i<2?1.45:1.35)});cabG.rotation.z=-(1-cab)*0.55*(0.4+ech);ojos.forEach(o=>{o.scale.y=Math.max(0.08,ojo);o.visible=ojo>0.12})}
 const ojosDe=()=>cabG.localToWorld(new THREE.Vector3(0.35,0.2,0));
 
 /* ---------- La luciérnaga ---------- */
@@ -267,24 +267,28 @@ const lerpK=(ks,t,f)=>{if(!ks.length)return null;if(ks.length===1||t<=ks[0].t)re
 const V=a=>new THREE.Vector3(...a);
 const sobreSuelo=p=>{p.y=H(p.x,p.z);return p};
 
-/* recorrido suave por las claves (Catmull-Rom), sin quiebres en cada clave */
-function suave(ks,t){if(!ks.length)return new THREE.Vector3();if(ks.length===1||t<=ks[0].t)return V(ks[0].p);const n=ks.length;if(t>=ks[n-1].t)return V(ks[n-1].p);
- let i=0;while(i<n-2&&t>ks[i+1].t)i++;const a=ks[i],b=ks[i+1];const u=(t-a.t)/Math.max(1e-6,b.t-a.t);const e=u*u*(3-2*u);
- const p0=V((ks[i-1]||a).p),p1=V(a.p),p2=V(b.p),p3=V((ks[i+2]||b).p);const k=e,k2=k*k,k3=k2*k;
- return new THREE.Vector3().addScaledVector(p0,-0.5*k3+k2-0.5*k).addScaledVector(p1,1.5*k3-2.5*k2+1).addScaledVector(p2,-1.5*k3+2*k2+0.5*k).addScaledVector(p3,0.5*k3-0.5*k2)}
-
-function postEn(t){const n=(f,def)=>{const v=lerpK(st.b,t,(a,b,k)=>{const x=a[f]??def,y=b[f]??def;return x+(y-x)*k});return v??def};return{ech:n('ech',0),cab:n('cab',1),ojo:n('ojo',1)}}
+/* curva limpia por las claves: Hermite con tangentes según el tiempo (Catmull-Rom no uniforme).
+   No frena en cada clave; solo al principio, al final y donde dos claves seguidas están en el mismo lugar (pausa). */
+function curva(ks,t,campo='p'){const n=ks.length;if(!n)return new THREE.Vector3();const P=i=>V(ks[i][campo]);
+ if(n===1||t<=ks[0].t)return P(0);if(t>=ks[n-1].t)return P(n-1);
+ let i=0;while(i<n-2&&t>ks[i+1].t)i++;
+ const tan=j=>{if(j===0||j===n-1)return new THREE.Vector3();const pa=P(j-1),pj=P(j),pb=P(j+1);if(pj.distanceTo(pa)<1e-3||pj.distanceTo(pb)<1e-3)return new THREE.Vector3();return pb.sub(pa).divideScalar(Math.max(1e-6,ks[j+1].t-ks[j-1].t))};
+ const dt=ks[i+1].t-ks[i].t,u=(t-ks[i].t)/Math.max(1e-6,dt),u2=u*u,u3=u2*u;
+ return new THREE.Vector3().addScaledVector(P(i),2*u3-3*u2+1).addScaledVector(tan(i),(u3-2*u2+u)*dt).addScaledVector(P(i+1),-2*u3+3*u2).addScaledVector(tan(i+1),(u3-u2)*dt)}
+const suave=(ks,t)=>curva(ks,t,'p');
+function postEn(t){const n=(f,def)=>{const v=lerpK(st.b,t,(a,b,k)=>{const x=a[f]??def,y=b[f]??def;return x+(y-x)*k});return v??def};return{ech:n('ech',0),cab:n('cab',1),ojo:n('ojo',1),mir:n('mir',0)}}
 const angDif=(a,b)=>{let d=(b-a)%(2*Math.PI);if(d>Math.PI)d-=2*Math.PI;if(d<-Math.PI)d+=2*Math.PI;return d};
 let offset=null;
 function pose(t){if(!st)return;
  balam.scale.setScalar(+$('#edad').value);
  const p=sobreSuelo(lerpK(st.b,t,(a,b,k)=>V(a.p).lerp(V(b.p),k)));balam.position.copy(p);
  const p2=sobreSuelo(lerpK(st.b,Math.min(st.dur,t+0.15),(a,b,k)=>V(a.p).lerp(V(b.p),k)));const d=p2.clone().sub(p);d.y=0;
- {const q=postEn(t);postura(q.ech,q.cab,q.ojo)}
+ {const q=postEn(t);postura(q.ech,q.cab,q.ojo,q.mir)}
  const rr=lerpK(st.b,t,(a,b,k)=>(a.giro||b.giro)&&typeof a.ry==='number'?a.ry+angDif(a.ry,typeof b.ry==='number'?b.ry:a.ry)*k:null);
  if(rr!==null)balam.rotation.y=rr;else if(d.lengthSq()>1e-5)balam.rotation.y=Math.atan2(-d.z,d.x);else{const r=lerpK(st.b,t,a=>a.ry);if(typeof r==='number')balam.rotation.y=r}
  if(!st.c[0]){st.c[0]={t:0,p:shot.position.toArray(),q:shot.quaternion.toArray()}}
  if(!st.c[0]||!st.c[0].p){/* sin cámara todavía: se queda donde está */}
+ else if(st.cam==='claves'&&st.c.length>1&&st.c.every(k=>k.m)){shot.position.copy(curva(st.c,t,'p'));shot.lookAt(curva(st.c,t,'m'))}
  else if((st.cam==='claves'||st.cam==='fija')&&st.c[0].q){const ks=st.cam==='fija'?[st.c[0]]:st.c;lerpK(ks,t,(a,b,k)=>{shot.position.copy(V(a.p).lerp(V(b.p),k));shot.quaternion.copy(new THREE.Quaternion(...a.q).slerp(new THREE.Quaternion(...(b.q||a.q)),k))})}
  else if(st.cam==='mira'){shot.position.copy(V(st.c[0].p));shot.lookAt(ojosDe())}
  else if(st.cam==='acompana'){if(!offset){const b0=sobreSuelo(V(st.b[0].p));offset=V(st.c[0].p).sub(b0)}shot.position.copy(p.clone().add(offset));shot.lookAt(ojosDe())}
@@ -318,7 +322,7 @@ $('#modoT').onclick=()=>{tc.setMode('translate');['T','R','S'].forEach(x=>$('#mo
 $('#modoR').onclick=()=>{tc.setMode('rotate');['T','R','S'].forEach(x=>$('#modo'+x).setAttribute('aria-pressed',x==='R'))};
 function ponerClave(quien,t,k){const ks=st[quien];k.t=+t.toFixed(2);const i=ks.findIndex(x=>Math.abs(x.t-k.t)<0.05);if(i>=0)ks[i]=k;else{ks.push(k);ks.sort((a,b)=>a.t-b.t)}}
 function fijar(){if(UTIL[sel]){guardarSet();return}const t=+$('#t').value,o=objs[sel];
- if(sel==='c'){const k={p:o.position.toArray(),q:o.quaternion.toArray()};if(st.cam==='claves')ponerClave('c',t,k);else{st.c[0]={t:0,...k};offset=null}}
+ if(sel==='c'){const fw=new THREE.Vector3();o.getWorldDirection(fw);const k={p:o.position.toArray(),q:o.quaternion.toArray(),m:o.position.clone().addScaledVector(fw,4).toArray()};if(st.cam==='claves')ponerClave('c',t,k);else{st.c[0]={t:0,...k};offset=null}}
  else{const k={p:o.position.toArray()};if(sel==='b'){k.ry=o.rotation.y;Object.assign(k,postEn(t));const prev=st.b.find(x=>Math.abs(x.t-t)<0.05);k.giro=tc.mode==='rotate'||!!(prev&&prev.giro)}ponerClave(sel,t,k)}
  marcas();pose(t);guardar()}
 $('#clave').onclick=fijar;
@@ -363,14 +367,14 @@ $('#cerrar').onclick=()=>$('#modal').classList.remove('open');
 /* ---------- Claude ejecuta instrucciones ---------- */
 const lugaresTxt=Object.keys(LUG).join(', ');
 const herramientas=[
- {name:'balam_clave',description:'Pone una clave de Balam: en el segundo indicado está en un lugar con nombre o en coordenadas x,z del set. Usar varias claves para que camine.',inputSchema:{type:'object',properties:{segundo:{type:'number'},lugar:{type:'string',description:'Uno de: '+lugaresTxt},x:{type:'number'},z:{type:'number'},mira_a:{type:'string',description:'Opcional, si está quieto: lugar hacia donde mira'},echado:{type:'number',description:'0 de pie, 1 echado'},cabeza:{type:'number',description:'0 apoyada, 1 levantada'},ojos:{type:'number',description:'0 cerrados, 1 abiertos'}},required:['segundo']},
-  execute:({segundo,lugar,x,z,mira_a,echado,cabeza,ojos})=>{const p=lugar&&LUG[lugar]?P(lugar):[x??0,H(x??0,z??0),z??0];const k={p};if(typeof echado==='number')k.ech=echado;if(typeof cabeza==='number')k.cab=cabeza;if(typeof ojos==='number')k.ojo=ojos;if(mira_a&&LUG[mira_a]){const q=P(mira_a);k.ry=Math.atan2(-(q[2]-p[2]),q[0]-p[0])}ponerClave('b',Math.max(0,Math.min(st.dur,segundo)),k);return 'ok'}},
+ {name:'balam_clave',description:'Pone una clave de Balam: en el segundo indicado está en un lugar con nombre o en coordenadas x,z del set. Usar varias claves para que camine.',inputSchema:{type:'object',properties:{segundo:{type:'number'},lugar:{type:'string',description:'Uno de: '+lugaresTxt},x:{type:'number'},z:{type:'number'},mira_a:{type:'string',description:'Opcional, si está quieto: lugar hacia donde mira'},echado:{type:'number',description:'0 de pie, 1 echado'},cabeza:{type:'number',description:'0 apoyada, 1 levantada'},ojos:{type:'number',description:'0 cerrados, 1 abiertos'},mirada:{type:'number',description:'giro solo de la cabeza en radianes, el cuerpo no se mueve; positivo hacia la derecha del cuadro cuando mira a cámara'}},required:['segundo']},
+  execute:({segundo,lugar,x,z,mira_a,echado,cabeza,ojos,mirada})=>{const p=lugar&&LUG[lugar]?P(lugar):[x??0,H(x??0,z??0),z??0];const k={p};if(typeof echado==='number')k.ech=echado;if(typeof cabeza==='number')k.cab=cabeza;if(typeof ojos==='number')k.ojo=ojos;if(typeof mirada==='number')k.mir=mirada;if(mira_a&&LUG[mira_a]){const q=P(mira_a);k.ry=Math.atan2(-(q[2]-p[2]),q[0]-p[0])}ponerClave('b',Math.max(0,Math.min(st.dur,segundo)),k);return 'ok'}},
  {name:'balam_borrar_claves',description:'Borra todas las claves de Balam para empezar su recorrido de nuevo.',inputSchema:{type:'object',properties:{}},execute:()=>{st.b=[];return 'ok'}},
  {name:'camara',description:'Coloca la cámara de la toma. cerca_de: un lugar; altura: metros sobre el suelo (0.3 cachorro a ras de suelo, 0.7 adulto, 2 a 4 vista general); distancia: metros desde ese lugar; lado: izquierda, derecha, frente (hacia el sur), espalda (hacia el norte); mira_a: un lugar o "balam". Para la cámara por claves se indica segundo.',inputSchema:{type:'object',properties:{cerca_de:{type:'string'},altura:{type:'number'},distancia:{type:'number'},lado:{type:'string'},mira_a:{type:'string'},mira_altura:{type:'number',description:'altura del punto mirado sobre el suelo; 0 para mirar al piso, 1 por omisión'},segundo:{type:'number'}},required:['cerca_de']},
   execute:({cerca_de,altura=1.5,distancia=6,lado='espalda',mira_a='balam',mira_altura=1,segundo})=>{const base=LUG[cerca_de]?P(cerca_de):P('terraza');const off={izquierda:[-1,0],derecha:[1,0],frente:[0,-1],espalda:[0,1]}[lado]||[0,1];
    const x=base[0]+off[0]*distancia,z=base[2]+off[1]*distancia;shot.position.set(x,H(x,z)+altura,z);
-   if(mira_a==='balam'||!LUG[mira_a])shot.lookAt(ojosDe());else{const q=P(mira_a);shot.lookAt(q[0],q[1]+mira_altura,q[2])}
-   const k={p:shot.position.toArray(),q:shot.quaternion.toArray()};if(st.cam==='claves'&&typeof segundo==='number')ponerClave('c',segundo,k);else{st.c[0]={t:0,...k};offset=null}return 'ok'}},
+   let mira;if(mira_a==='balam'||!LUG[mira_a])mira=ojosDe();else{const q=P(mira_a);mira=new THREE.Vector3(q[0],q[1]+mira_altura,q[2])}shot.lookAt(mira);
+   const k={p:shot.position.toArray(),q:shot.quaternion.toArray(),m:mira.toArray()};if(st.cam==='claves'&&typeof segundo==='number')ponerClave('c',segundo,k);else{st.c[0]={t:0,...k};offset=null}return 'ok'}},
  {name:'modo_camara',description:'Cómo se porta la cámara: fija, mira (se queda y gira siguiendo a Balam), acompana (viaja con él), claves.',inputSchema:{type:'object',properties:{modo:{type:'string',enum:['fija','mira','acompana','claves']}},required:['modo']},execute:({modo})=>{camModo(modo,true);return 'ok'}},
  {name:'ajustes',description:'Cambia duración (cualquier número entero de 1 a 60 s; las tomas largas se dividen en tramos de 10 s o menos), lente (18, 24, 35, 50, 85), luz (amanecer, mediodia, atardecer, noche), edad (cachorro, adolescente, adulto) y luciérnaga encendida o apagada.',inputSchema:{type:'object',properties:{duracion:{type:'number'},lente:{type:'number'},luz:{type:'string'},edad:{type:'string'},luciernaga:{type:'boolean'},intensidad_luciernaga:{type:'number',description:'0.3 apenas, 1 suave, 3 fuerte'}}},
   execute:({duracion:d,lente:l,luz:lz,edad:e,luciernaga,intensidad_luciernaga:li})=>{if(typeof li==='number')st.lucI=li;if(d>=1&&d<=60)duracion(d);if(l){$('#lens').value=String(l);lente()}if(lz)luz(lz);if(e){$('#edad').value={cachorro:'0.42',adolescente:'0.8',adulto:'1'}[e]||'0.42'}if(typeof luciernaga==='boolean')st.lucOn=luciernaga;return 'ok'}},
