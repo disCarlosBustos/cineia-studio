@@ -91,7 +91,7 @@ textarea{width:100%;background:#0b0907;border:1px solid var(--line);border-radiu
     <div class="row" style="margin-top:6px"><button id="modoT" aria-pressed="true">Mover</button><button id="modoR" aria-pressed="false">Girar</button><button id="modoS" aria-pressed="false">Tamaño</button></div>
     <p class="hint" style="margin:8px 0 4px">Utilería del set (queda igual en todas las tomas):</p>
     <div class="row" id="utileria"></div>
-    <div class="row"><button id="masPiedra">Agregar piedra</button><button id="quitaPiedra">Quitar piedra elegida</button></div>
+    <div class="row"><button id="enToma">Quitar de esta toma</button><button id="masPiedra">Agregar piedra</button><button id="quitaPiedra">Borrar piedra del set</button></div>
     <div class="row" style="margin-top:6px"><button id="clave">Fijar clave en este segundo</button><button id="borrar">Quitar clave</button></div>
     <p class="note">Como en animación: fijas una clave, avanzas el tiempo, mueves y fijas otra. Balam va de una a otra y mira hacia donde camina.</p>
 
@@ -244,6 +244,9 @@ const huella=new THREE.Group();{const m=new THREE.MeshBasicMaterial({color:0x8a5
 huella.position.set(29.5,18,-0.2);scene.add(huella);
 const titulo=(()=>{const c=document.createElement('canvas');c.width=1024;c.height=256;const g=c.getContext('2d');g.fillStyle='#d4a548';g.font='600 170px Georgia, serif';g.textAlign='center';g.textBaseline='middle';g.fillText('B A L A M',512,136);
  const tx=new THREE.CanvasTexture(c);const m=new THREE.Mesh(new THREE.PlaneGeometry(3.2,0.8),new THREE.MeshBasicMaterial({map:tx,transparent:true,side:THREE.DoubleSide,depthWrite:false}));m.position.set(31.2,19.25,-0.2);m.rotation.y=-Math.PI/2;scene.add(m);return m})();
+
+const negro=new THREE.Mesh(new THREE.PlaneGeometry(4,4),new THREE.MeshBasicMaterial({color:0x000000,transparent:true,opacity:0,depthTest:false,depthWrite:false}));
+negro.position.z=-0.2;negro.renderOrder=9999;negro.layers.set(1);shot.add(negro);shot.layers.enable(1);
 /* ---------- Estado de cada toma ---------- */
 let st=null;
 const BASE=()=>({dur:10,hora:toma()[2],edad:'0.42',lens:'35',lucOn:false,cam:'fija',
@@ -255,7 +258,7 @@ function apuntar(i){if(st.c[i].q===null){shot.position.set(...st.c[i].p);shot.lo
 function anterior(){const D=DIAS[pos.dia];let e=pos.esc,t=pos.toma-1;if(t<0){e--;if(e<0)return null;t=D.escenas[e].tomas.length-1}return todo()[`D${D.n}-${D.escenas[e].tomas[t][0]}`]||null}
 function continuar(){const b=BASE(),a=anterior();if(!a)return b;const fin=a.b[a.b.length-1];b.b=[{t:0,p:fin.p.slice(),ry:fin.ry}];const c=a.cam==='claves'?a.c[a.c.length-1]:a.c[0];if(c&&c.q)b.c=[{t:0,p:c.p.slice(),q:c.q.slice()}];b.edad=a.edad;b.lens=a.lens;b.lucOn=a.lucOn;b.f=[{t:0,p:a.f[a.f.length-1].p.slice()}];return b}
 function st0fix(){const a=todo();let c=false;for(const k in a)if(a[k].edad==='0.55'){a[k].edad='0.42';c=true}if(c)try{localStorage.setItem(KEY,JSON.stringify(a))}catch(e){}return c}
-function abrir(){pintarPlan();if(st0fix())0;titulo.visible=tomaId()==='D1-T00';st=todo()[tomaId()]||continuar();$('#dur').value=st.dur;$('#t').max=st.dur;$('#t').value=Math.min(+$('#t').value,st.dur);
+function abrir(){pintarPlan();setTimeout(()=>typeof aplicarProps==='function'&&aplicarProps(),0);if(st0fix())0;titulo.visible=tomaId()==='D1-T00';st=todo()[tomaId()]||continuar();$('#dur').value=st.dur;$('#t').max=st.dur;$('#t').value=Math.min(+$('#t').value,st.dur);
  $('#edad').value=st.edad;$('#lens').value=st.lens;luz(st.hora);lente();pose(0);apuntar(0);camModo(st.cam,true);$('#lucOn').setAttribute('aria-pressed',st.lucOn);$('#t').value=0;pose(0);marcas();$('#out').value='';$('#reply').textContent=''}
 $('#nueva').onclick=()=>{try{const a=todo();delete a[tomaId()];localStorage.setItem(KEY,JSON.stringify(a))}catch(e){}abrir()};
 
@@ -269,22 +272,27 @@ function suave(ks,t){if(!ks.length)return new THREE.Vector3();if(ks.length===1||
  let i=0;while(i<n-2&&t>ks[i+1].t)i++;const a=ks[i],b=ks[i+1];const u=(t-a.t)/Math.max(1e-6,b.t-a.t);const e=u*u*(3-2*u);
  const p0=V((ks[i-1]||a).p),p1=V(a.p),p2=V(b.p),p3=V((ks[i+2]||b).p);const k=e,k2=k*k,k3=k2*k;
  return new THREE.Vector3().addScaledVector(p0,-0.5*k3+k2-0.5*k).addScaledVector(p1,1.5*k3-2.5*k2+1).addScaledVector(p2,-1.5*k3+2*k2+0.5*k).addScaledVector(p3,0.5*k3-0.5*k2)}
+
+function postEn(t){const n=(f,def)=>{const v=lerpK(st.b,t,(a,b,k)=>{const x=a[f]??def,y=b[f]??def;return x+(y-x)*k});return v??def};return{ech:n('ech',0),cab:n('cab',1),ojo:n('ojo',1)}}
+const angDif=(a,b)=>{let d=(b-a)%(2*Math.PI);if(d>Math.PI)d-=2*Math.PI;if(d<-Math.PI)d+=2*Math.PI;return d};
 let offset=null;
 function pose(t){if(!st)return;
  balam.scale.setScalar(+$('#edad').value);
  const p=sobreSuelo(lerpK(st.b,t,(a,b,k)=>V(a.p).lerp(V(b.p),k)));balam.position.copy(p);
  const p2=sobreSuelo(lerpK(st.b,Math.min(st.dur,t+0.15),(a,b,k)=>V(a.p).lerp(V(b.p),k)));const d=p2.clone().sub(p);d.y=0;
- {const n=(f,def)=>{const v=lerpK(st.b,t,(a,b,k)=>{const x=a[f]??def,y=b[f]??def;return x+(y-x)*k});return v??def};postura(n('ech',0),n('cab',1),n('ojo',1))}
- if(d.lengthSq()>1e-5)balam.rotation.y=Math.atan2(-d.z,d.x);else{const r=lerpK(st.b,t,a=>a.ry);if(typeof r==='number')balam.rotation.y=r}
+ {const q=postEn(t);postura(q.ech,q.cab,q.ojo)}
+ const rr=lerpK(st.b,t,(a,b,k)=>(a.giro||b.giro)&&typeof a.ry==='number'?a.ry+angDif(a.ry,typeof b.ry==='number'?b.ry:a.ry)*k:null);
+ if(rr!==null)balam.rotation.y=rr;else if(d.lengthSq()>1e-5)balam.rotation.y=Math.atan2(-d.z,d.x);else{const r=lerpK(st.b,t,a=>a.ry);if(typeof r==='number')balam.rotation.y=r}
  if(!st.c[0]){st.c[0]={t:0,p:shot.position.toArray(),q:shot.quaternion.toArray()}}
  if(!st.c[0]||!st.c[0].p){/* sin cámara todavía: se queda donde está */}
  else if((st.cam==='claves'||st.cam==='fija')&&st.c[0].q){const ks=st.cam==='fija'?[st.c[0]]:st.c;lerpK(ks,t,(a,b,k)=>{shot.position.copy(V(a.p).lerp(V(b.p),k));shot.quaternion.copy(new THREE.Quaternion(...a.q).slerp(new THREE.Quaternion(...(b.q||a.q)),k))})}
  else if(st.cam==='mira'){shot.position.copy(V(st.c[0].p));shot.lookAt(ojosDe())}
  else if(st.cam==='acompana'){if(!offset){const b0=sobreSuelo(V(st.b[0].p));offset=V(st.c[0].p).sub(b0)}shot.position.copy(p.clone().add(offset));shot.lookAt(ojosDe())}
  luc.position.copy(suave(st.f,t));lucLuz.intensity=st.lucOn?(st.lucI??3):0;lucBola.visible=st.lucOn;
+ {const fd=st.fundido||0;negro.material.opacity=fd>0?Math.min(1,Math.max(0,(t-(st.dur-fd))/fd)):0}
  if(titulo.visible){const a=Math.min(1,Math.max(0,(t-6)/1.5))*Math.min(1,Math.max(0,(11-t)/1.5));titulo.material.opacity=a}
  $('#tc').textContent=t.toFixed(1)+' s'}
-function marcas(){const D=st.dur;$('#keys').innerHTML=st.b.map(k=>`<b style="left:${k.t/D*100}%"></b>`).join('')+(st.cam==='claves'?st.c:[]).map(k=>`<b class="c" style="left:${k.t/D*100}%"></b>`).join('')}
+function marcas(){const D=st.dur;$('#keys').innerHTML=(st.tramos||[]).slice(1).map(r=>`<b style="left:${r.a/D*100}%;height:34px;width:3px;background:#e8e2d4;opacity:.7"></b>`).join('')+st.b.map(k=>`<b style="left:${k.t/D*100}%"></b>`).join('')+(st.cam==='claves'?st.c:[]).map(k=>`<b class="c" style="left:${k.t/D*100}%"></b>`).join('')}
 function lente(){shot.fov=2*Math.atan(24/(2*+$('#lens').value))*180/Math.PI;shot.updateProjectionMatrix();shotHelper.update()}
 function camModo(m,silencio){st.cam=m;offset=null;document.querySelectorAll('#camModos button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===m));pose(+$('#t').value);marcas();if(!silencio)guardar()}
 document.querySelectorAll('#camModos button').forEach(b=>b.onclick=()=>camModo(b.dataset.m));
@@ -297,9 +305,11 @@ $('#lucOn').onclick=()=>{st.lucOn=!st.lucOn;$('#lucOn').setAttribute('aria-press
 const tc=new TransformControls(view,renderer.domElement);scene.add(tc);tc.setSize(0.8);
 tc.addEventListener('dragging-changed',e=>{orbit.enabled=!e.value;if(!e.value)fijar()});
 let sel='b';const objs={b:balam,c:shot,f:luc};
-function elegir(k){sel=k;tc.attach(objs[k]||UTIL[k]);['B','C','F'].forEach(x=>$('#sel'+x).setAttribute('aria-pressed',x.toLowerCase()===k));document.querySelectorAll('#utileria button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.u===k))}
-function pintarUtil(){let n=0;$('#utileria').innerHTML=Object.keys(UTIL).map(k=>`<button data-u="${k}" aria-pressed="${k===sel}">${k==='grabado'?'Grabado':'Piedra '+(++n)}</button>`).join('');document.querySelectorAll('#utileria button').forEach(b=>b.onclick=()=>elegir(b.dataset.u))}
+function elegir(k){sel=k;tc.attach(objs[k]||UTIL[k]);['B','C','F'].forEach(x=>$('#sel'+x).setAttribute('aria-pressed',x.toLowerCase()===k));document.querySelectorAll('#utileria button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.u===k));if(typeof pintarUtil==='function'&&$('#enToma'))pintarUtil()}
+function pintarUtil(){let n=0;const sin=(st&&st.sin)||[];$('#utileria').innerHTML=Object.keys(UTIL).map(k=>`<button data-u="${k}" aria-pressed="${k===sel}" style="${sin.includes(k)?'opacity:.4;text-decoration:line-through':''}">${k==='grabado'?'Grabado':'Piedra '+(++n)}</button>`).join('');$('#enToma').textContent=sin.includes(sel)?'Poner en esta toma':'Quitar de esta toma';document.querySelectorAll('#utileria button').forEach(b=>b.onclick=()=>elegir(b.dataset.u))}
 pintarUtil();
+function aplicarProps(){const sin=st.sin||[];for(const [k,m] of Object.entries(UTIL))m.visible=!sin.includes(k);pintarUtil()}
+$('#enToma').onclick=()=>{if(!UTIL[sel])return;st.sin=st.sin||[];const i=st.sin.indexOf(sel);if(i>=0)st.sin.splice(i,1);else st.sin.push(sel);aplicarProps();guardar()};
 $('#masPiedra').onclick=()=>{let i=1;while(UTIL['piedra'+i])i++;const t=new THREE.Vector3();view.getWorldDirection(t);const p=view.position.clone().addScaledVector(t,4);p.y=H(p.x,p.z)+0.22;nuevaPiedra('piedra'+i,p.toArray(),[0.9,1,0.9]);guardarSet();pintarUtil();elegir('piedra'+i)};
 $('#quitaPiedra').onclick=()=>{if(!sel.startsWith('piedra'))return;const m=UTIL[sel];tc.detach();scene.remove(m);delete UTIL[sel];guardarSet();pintarUtil();elegir('b')};
 $('#modoS').onclick=()=>{tc.setMode('scale');['T','R','S'].forEach(x=>$('#modo'+x).setAttribute('aria-pressed',x==='S'))};
@@ -309,7 +319,7 @@ $('#modoR').onclick=()=>{tc.setMode('rotate');['T','R','S'].forEach(x=>$('#modo'
 function ponerClave(quien,t,k){const ks=st[quien];k.t=+t.toFixed(2);const i=ks.findIndex(x=>Math.abs(x.t-k.t)<0.05);if(i>=0)ks[i]=k;else{ks.push(k);ks.sort((a,b)=>a.t-b.t)}}
 function fijar(){if(UTIL[sel]){guardarSet();return}const t=+$('#t').value,o=objs[sel];
  if(sel==='c'){const k={p:o.position.toArray(),q:o.quaternion.toArray()};if(st.cam==='claves')ponerClave('c',t,k);else{st.c[0]={t:0,...k};offset=null}}
- else{const k={p:o.position.toArray()};if(sel==='b')k.ry=o.rotation.y;ponerClave(sel,t,k)}
+ else{const k={p:o.position.toArray()};if(sel==='b'){k.ry=o.rotation.y;Object.assign(k,postEn(t));const prev=st.b.find(x=>Math.abs(x.t-t)<0.05);k.giro=tc.mode==='rotate'||!!(prev&&prev.giro)}ponerClave(sel,t,k)}
  marcas();pose(t);guardar()}
 $('#clave').onclick=fijar;
 $('#borrar').onclick=()=>{const t=+$('#t').value,ks=st[sel];if(ks.length<2)return;const i=ks.findIndex(x=>Math.abs(x.t-t)<0.05);if(i>=0){ks.splice(i,1);marcas();pose(t);guardar()}};
@@ -340,7 +350,8 @@ Luciérnaga: ${st.lucOn?'encendida':'apagada'}${avisos.length?'\nAvisos: '+aviso
 
 TEXTO BASE PARA VIDEO EXPRESS
 ${camEn} ${plano}, ${st.lens} mm lens. Light: ${horaEn}${st.lucOn?'; a single firefly glows softly near him and is the only other source of light':''}. Balam, ${edadEn}, with real rosettes (never loose spots) and one split rosette above his right eye, firm, never plush, four legs, animal anatomy only. He starts in the ${a.en} of the frame and ends in the ${b.en}; he ${dirEn}. One action only over ${D} seconds.`;
- $('#out').value=txt;return txt}
+ let tr='';if(st.tramos&&st.tramos.length){const L='ABCDEFGHIJ';tr='\n\nTRAMOS PARA VIDEO EXPRESS (cada uno de 10 s o menos; se corta donde la cámara está quieta)\n'+st.tramos.map((r,i)=>`\n${L[i]} · ${r.a} a ${r.b} s (${+(r.b-r.a).toFixed(1)} s): ${r.es}\n${i===0?'Start frame: the last frame of the previous shot.':'Start frame: the last frame of clip '+L[i-1]+'. Continue the same shot without any cut.'} Same scene throughout: ${st.escena||''} ${r.en}${i===st.tramos.length-1&&st.fundido?' The image slowly fades to black during the last '+st.fundido+' seconds.':''}`).join('\n')}
+ const txt2=txt+tr;$('#out').value=txt2;return txt2}
 $('#ficha').onclick=ficha;
 $('#copiar').onclick=async()=>{const t=$('#out').value||ficha();try{await navigator.clipboard.writeText(t);$('#copiar').textContent='Copiado'}catch(e){$('#out').select();$('#copiar').textContent='Selecciónalo y copia'}setTimeout(()=>$('#copiar').textContent='Copiar',1800)};
 function captura(t){pose(t);shot.updateMatrixWorld();const w=1280,h=720,rt=new THREE.WebGLRenderTarget(w,h);const cv=document.createElement('canvas');cv.width=w;cv.height=h;
@@ -423,6 +434,7 @@ window.PV={
  ver(t){$('#t').value=t;pose(t);return t},
  tomaActual(){return {id:tomaId(),nombre:toma()[1]}},
  utileria(){return Object.fromEntries(Object.entries(UTIL).map(([k,m])=>[k,m.position.toArray().map(v=>+v.toFixed(2))]))},
+ props(sin){st.sin=sin;aplicarProps();guardar();return 'ok'},
  moverUtil(k,x,z,y){const m=UTIL[k];if(!m)return 'no existe';m.position.set(x,y??H(x,z)+(k==='grabado'?0.75:0.22),z);guardarSet();return 'ok'},
  LUG
 };
