@@ -215,15 +215,36 @@ document.querySelectorAll('#luces button').forEach(b=>b.onclick=()=>{luz(b.datas
 /* losa con grabado de un jaguar en la pared de la cueva: solo se ve cuando la alumbra la luciérnaga */
 const grabado=(()=>{const c=document.createElement('canvas');c.width=1024;c.height=640;const g=c.getContext('2d');
  g.fillStyle='#6a5c4a';g.fillRect(0,0,1024,640);for(let k=0;k<900;k++){g.fillStyle=`rgba(${40+Math.random()*60|0},${34+Math.random()*50|0},${28+Math.random()*40|0},0.25)`;g.fillRect(Math.random()*1024,Math.random()*640,3+Math.random()*9,2+Math.random()*6)}
- g.strokeStyle='#2a2118';g.lineWidth=14;g.lineCap='round';g.lineJoin='round';
- g.beginPath();g.moveTo(250,330);g.bezierCurveTo(330,250,560,250,660,300);g.bezierCurveTo(720,250,800,240,830,290);g.lineTo(860,300);g.bezierCurveTo(850,350,800,370,760,365);
- g.bezierCurveTo(720,400,640,400,620,395);g.lineTo(640,500);g.moveTo(560,400);g.lineTo(545,500);g.moveTo(400,395);g.lineTo(410,500);g.moveTo(320,380);g.lineTo(300,500);
- g.moveTo(260,330);g.bezierCurveTo(190,300,150,360,110,300);g.moveTo(250,330);g.bezierCurveTo(260,380,330,400,420,398);g.lineTo(620,395);g.stroke();
- g.lineWidth=9;g.beginPath();g.moveTo(790,262);g.lineTo(800,225);g.lineTo(815,262);g.stroke();
- g.lineWidth=7;for(const [x,y] of [[360,320],[430,300],[500,325],[570,305],[400,355],[480,360],[560,350],[640,335],[700,310]]){g.beginPath();g.arc(x,y,16,0,Math.PI*1.7);g.stroke()}
- g.beginPath();g.arc(812,296,7,0,Math.PI*2);g.fillStyle='#2a2118';g.fill();
- g.lineWidth=8;for(const [x,y] of [[120,90],[260,90],[760,90],[900,90]]){g.strokeRect(x-55,y-45,110,90);g.beginPath();g.arc(x,y,18,0,Math.PI*2);g.stroke()}
- g.strokeRect(40,560,944,30);
+ g.strokeStyle='#2a2118';g.fillStyle='#2a2118';g.lineCap='round';g.lineJoin='round';
+ const L=(w,f)=>{g.lineWidth=w;g.beginPath();f();g.stroke()};
+ /* la montaña con el sol encima (rima con el final) */
+ L(9,()=>{g.moveTo(400,190);g.lineTo(470,115);g.lineTo(500,138);g.lineTo(540,100);g.lineTo(624,190)});
+ L(8,()=>{g.arc(540,62,18,0,Math.PI*2)});for(let k=0;k<8;k++){const a=k*Math.PI/4;L(6,()=>{g.moveTo(540+Math.cos(a)*26,62+Math.sin(a)*26);g.lineTo(540+Math.cos(a)*36,62+Math.sin(a)*36)})}
+ /* el jaguar: grande, de perfil, la cabeza un poco inclinada hacia los humanos */
+ L(13,()=>{g.moveTo(940,300);g.bezierCurveTo(900,250,760,240,680,270);g.bezierCurveTo(650,255,610,262,592,300);g.bezierCurveTo(585,330,600,352,630,350);
+  g.bezierCurveTo(650,372,690,380,700,372);g.lineTo(690,470);g.moveTo(760,385);g.lineTo(752,470);g.moveTo(860,382);g.lineTo(870,470);g.moveTo(915,360);g.lineTo(930,470);
+  g.moveTo(700,372);g.bezierCurveTo(780,392,880,392,915,360);g.bezierCurveTo(950,330,950,310,940,300);g.bezierCurveTo(990,300,1000,380,975,420)});
+ L(9,()=>{g.moveTo(612,272);g.lineTo(606,240);g.lineTo(630,262)});g.beginPath();g.arc(612,300,7,0,Math.PI*2);g.fill();
+ for(const [x,y] of [[720,300],[780,290],[840,295],[900,305],[750,335],[815,340],[875,345],[690,325]])L(6,()=>{g.arc(x,y,14,0.3,Math.PI*1.9)});
+ /* hombre arrodillado que ofrece una mazorca grande sobre las manos */
+ L(11,()=>{g.arc(450,300,24,0,Math.PI*2)});
+ L(11,()=>{g.moveTo(452,326);g.lineTo(440,410);g.lineTo(500,412);g.lineTo(505,470);g.moveTo(440,410);g.lineTo(415,470);g.lineTo(450,470);
+  g.moveTo(448,345);g.lineTo(495,300);g.lineTo(520,255);g.moveTo(448,345);g.lineTo(485,320);g.lineTo(535,262)});
+ g.lineWidth=9;g.beginPath();g.ellipse(532,228,22,48,0.5,0,Math.PI*2);g.stroke();for(const d of [-26,-8,10,28])L(4,()=>{g.moveTo(532+d*0.48-14,228+d-6);g.lineTo(532+d*0.48+14,228+d+6)});
+ L(7,()=>{g.moveTo(510,262);g.quadraticCurveTo(490,240,500,214);g.moveTo(548,268);g.quadraticCurveTo(575,250,566,222)});
+ /* mujer de pie que lleva flores */
+ L(11,()=>{g.arc(250,250,22,0,Math.PI*2)});
+ L(11,()=>{g.moveTo(250,274);g.lineTo(250,360);g.moveTo(250,300);g.lineTo(300,320);g.lineTo(330,290);g.moveTo(250,360);g.lineTo(205,470);g.lineTo(300,470);g.lineTo(250,360)});
+ for(const [x,y] of [[330,255],[352,268],[315,240],[345,240],[362,250]]){L(5,()=>{g.moveTo(330,290);g.lineTo(x,y+10)});L(6,()=>{g.arc(x,y,10,0,Math.PI*2)})}
+ L(6,()=>{g.moveTo(228,232);g.quadraticCurveTo(210,280,222,320)});
+ /* el copal humeando a un lado */
+ L(9,()=>{g.moveTo(330,445);g.quadraticCurveTo(360,480,390,445);g.lineTo(330,445);g.moveTo(340,470);g.lineTo(332,500);g.moveTo(380,470);g.lineTo(388,500)});
+ L(6,()=>{g.moveTo(360,440);g.bezierCurveTo(340,410,385,395,360,365);g.bezierCurveTo(340,340,380,325,365,300)});
+ /* manos de los que pintaron, como firma */
+ const mano=(x,y,r)=>{g.save();g.translate(x,y);g.rotate(r);g.fillStyle='#3a2e22';g.beginPath();g.ellipse(0,0,26,30,0,0,Math.PI*2);g.fill();
+  for(const [dx,dy,h,a] of [[-22,-32,34,-0.25],[-8,-44,42,-0.08],[6,-46,44,0.05],[19,-40,38,0.18],[30,-6,30,0.9]]){g.save();g.translate(dx,dy);g.rotate(a);g.beginPath();g.ellipse(0,0,7,h/2,0,0,Math.PI*2);g.fill();g.restore()}g.restore()};
+ mano(80,555,-0.2);mano(150,575,0.15);
+ g.lineWidth=8;g.strokeRect(24,24,976,592);
  const tx=new THREE.CanvasTexture(c);tx.colorSpace=THREE.SRGBColorSpace;
  const losa=new THREE.Group();const piedra=new THREE.Mesh(new THREE.BoxGeometry(1.6,1.05,0.25),new THREE.MeshLambertMaterial({color:0x4a4238,flatShading:true}));losa.add(piedra);
  const cara=new THREE.Mesh(new THREE.PlaneGeometry(1.48,0.93),new THREE.MeshLambertMaterial({map:tx}));cara.position.z=0.13;losa.add(cara);
