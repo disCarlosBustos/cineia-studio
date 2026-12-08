@@ -196,7 +196,8 @@ function postura(ech=0,cab=1,ojo=1,mir=0){cabG.rotation.y=mir;mu.position.y=-0.6
 const ojosDe=()=>cabG.localToWorld(new THREE.Vector3(0.35,0.2,0));
 
 /* ---------- La luciérnaga ---------- */
-const luc=new THREE.Group();const lucBola=new THREE.Mesh(new THREE.SphereGeometry(0.12,8,8),new THREE.MeshBasicMaterial({color:0xfff2a8}));const lucLuz=new THREE.PointLight(0xffe9a0,0,14,1.5);luc.add(lucBola,lucLuz);scene.add(luc);
+const luc=new THREE.Group();const lucBola=(()=>{/* la luciérnaga se ve como un sol pequeño: resplandor con la orilla difuminada, nunca un punto definido (7 dic) */const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d');const r=g.createRadialGradient(64,64,0,64,64,64);r.addColorStop(0,'rgba(255,248,214,1)');r.addColorStop(0.22,'rgba(255,238,180,0.8)');r.addColorStop(0.55,'rgba(255,224,150,0.22)');r.addColorStop(1,'rgba(255,214,130,0)');g.fillStyle=r;g.fillRect(0,0,128,128);
+ const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}));sp.scale.set(0.9,0.9,1);return sp})();const lucLuz=new THREE.PointLight(0xffe9a0,0,14,1.5);luc.add(lucBola,lucLuz);scene.add(luc);
 
 /* ---------- Luz por hora ---------- */
 const sol=new THREE.DirectionalLight(0xffffff,1);sol.castShadow=true;sol.shadow.mapSize.set(2048,2048);Object.assign(sol.shadow.camera,{left:-75,right:75,top:75,bottom:-75,far:400});scene.add(sol);
