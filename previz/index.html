@@ -131,9 +131,9 @@ const scene=new THREE.Scene();
 /* ---------- Plan de rodaje: día, escena, toma (de la tabla maestra) ---------- */
 const DIAS=[{n:1,nom:'Día 1 · amanecer · cachorro',escenas:[
  {n:1,nom:'La luciérnaga',tomas:[['T00','Final de la apertura: entra a la cueva, huella y título; la luciérnaga se mete en la oscuridad','amanecer'],['T01','Oscuridad; aparece la luciérnaga','noche'],['T02','Los ojos se abren y siguen a la luciérnaga','noche'],['T03','La luciérnaga se va; negro','noche']]},
- {n:2,nom:'La luz',tomas:[['T04','El espacio vacío; sale de la oscuridad hacia la luz de la boca y se queda en la luz','lluvia'],['T05','Cambio de eje: de espaldas, sentado en la boca, mira la lluvia','lluvia'],['T06','Sus ojos miran la lluvia','lluvia']]},
- {n:3,nom:'La primera salida',tomas:[['T07','Sale y baja la cuesta hacia la laguna (derecha a izquierda)','amanecer'],['T08','Bebe en la laguna','amanecer'],['T09','Levanta la vista: el paisaje amaneciendo','amanecer']]},
- {n:4,nom:'El regreso',tomas:[['T10','Regresa subiendo, mira a los lados y entra (izquierda a derecha)','amanecer']]}]}];
+ {n:2,nom:'La luz',tomas:[['T04','El espacio vacío; sale de la oscuridad hacia la luz de la boca y se queda en la luz','lluvia'],['T05','Cambio de eje: de espaldas, quieto, gira, da unos pasos y se sienta en la boca; ya no llueve','nublado'],['T06','La luz de la luciérnaga sale de la cueva; Balam la siente y no la ve','nublado'],['T07','Se levanta y sale de la cueva, de espaldas, hacia la luz del claro','nublado']]},
+ {n:3,nom:'La primera salida',tomas:[['T08','Desde afuera: sale de la cueva y camina hacia nosotros; mira a un lado, al otro, y sigue (derecha a izquierda)','nublado'],['T09','Bebe en la laguna','amanecer'],['T10','Levanta la vista: el paisaje amaneciendo','amanecer']]},
+ {n:4,nom:'El regreso',tomas:[['T11','Regresa subiendo, mira a los lados y entra (izquierda a derecha)','amanecer']]}]}];
 const pos={dia:0,esc:0,toma:0};
 const toma=()=>DIAS[pos.dia].escenas[pos.esc].tomas[pos.toma];
 const tomaId=()=>`D${DIAS[pos.dia].n}-${toma()[0]}`;
@@ -206,7 +206,8 @@ const LUCES={amanecer:{nom:'Amanecer',sol:[-80,18,-20],col:0xffc98a,i:1.2,amb:0.
  mediodia:{nom:'Mediodía',sol:[-10,120,-10],col:0xfff6e8,i:1.6,amb:0.7,cielo:0x9cb6cf,niebla:0xb8c6d2},
  atardecer:{nom:'Atardecer',sol:[90,14,-30],col:0xff8a4a,i:1.2,amb:0.35,cielo:0x7a5a5a,niebla:0x7a6058},
  noche:{nom:'Noche',sol:[30,80,40],col:0x8aa3d6,i:0.25,amb:0.12,cielo:0x0a0f1c,niebla:0x0a0f1c},
- lluvia:{nom:'Lluvia',sol:[-80,40,-20],col:0xc4ccd2,i:0.22,amb:0.32,cielo:0x5a636b,niebla:0x66707a}};
+ lluvia:{nom:'Lluvia',sol:[-80,40,-20],col:0xc4ccd2,i:0.22,amb:0.32,cielo:0x5a636b,niebla:0x66707a},
+ nublado:{nom:'Nublado',sol:[-80,30,-20],col:0xd4d9de,i:0.38,amb:0.42,cielo:0x7a8590,niebla:0x8a939c}};
 let hora='amanecer';
 function luz(k){if(!LUCES[k])return;hora=k;const L=LUCES[k];sol.position.set(...L.sol);sol.color.setHex(L.col);sol.intensity=L.i;amb.intensity=L.amb;scene.background=new THREE.Color(L.cielo);scene.fog=new THREE.Fog(L.niebla,90,260);document.querySelectorAll('#luces button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===k));if(typeof guiaSol==='function')guiaSol()}
 $('#luces').innerHTML=Object.entries(LUCES).map(([k,v])=>`<button data-k="${k}">${v.nom}</button>`).join('');
@@ -220,7 +221,7 @@ const GUIA=2;view.layers.enable(GUIA);
 const BOCA_LUZ=new THREE.Vector3(21.5,21.8,0),BOCA_MIRA=new THREE.Vector3(31.5,18,0);
 const luzBoca=new THREE.SpotLight(0xffffff,2,24,0.62,0.9,1.1);luzBoca.position.copy(BOCA_LUZ);luzBoca.target.position.copy(BOCA_MIRA);
 luzBoca.castShadow=true;luzBoca.shadow.mapSize.set(1024,1024);scene.add(luzBoca,luzBoca.target);
-const BOCA_POR_HORA={amanecer:[0xffd2a0,2.6],mediodia:[0xfff4e2,2.4],atardecer:[0xff9a5a,1.7],noche:[0x8aa3d6,0.18],lluvia:[0xd6dde4,2.3]};
+const BOCA_POR_HORA={amanecer:[0xffd2a0,2.6],mediodia:[0xfff4e2,2.4],atardecer:[0xff9a5a,1.7],noche:[0x8aa3d6,0.18],lluvia:[0xd6dde4,2.3],nublado:[0xdde3e8,2.4]};
 function etiqueta(txt,col='#c9a24a'){const c=document.createElement('canvas');c.width=512;c.height=96;const g=c.getContext('2d');g.fillStyle='rgba(10,8,6,.78)';g.fillRect(0,0,512,96);g.strokeStyle=col;g.lineWidth=4;g.strokeRect(2,2,508,92);g.fillStyle=col;g.font='600 40px system-ui, sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(txt,256,50);
  const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),depthTest:false,transparent:true}));sp.scale.set(5.2,0.98,1);sp.layers.set(GUIA);sp.renderOrder=999;return sp}
 const guias=new THREE.Group();scene.add(guias);
@@ -232,9 +233,9 @@ const etBoca=etiqueta('LUZ DEL DÍA · entra por la boca');etBoca.position.copy(
 const solBola=new THREE.Mesh(new THREE.SphereGeometry(2.2,16,12),new THREE.MeshBasicMaterial({color:0xffd27a}));solBola.layers.set(GUIA);guias.add(solBola);
 let flechaSol=null,etSol=null;
 function guiaSol(){if(flechaSol){guias.remove(flechaSol);guias.remove(etSol)}const L=LUCES[hora];const centro=new THREE.Vector3(10,14,0);const dir=new THREE.Vector3(...L.sol).normalize();const pos=centro.clone().addScaledVector(dir,62);
- solBola.position.copy(pos);solBola.material.color.setHex(hora==='noche'?0xcfd9f0:hora==='lluvia'?0x9aa3ab:L.col);
- flechaSol=new THREE.ArrowHelper(dir.clone().negate(),pos,40,hora==='lluvia'?0x9aa3ab:0xffd27a,2.4,1.4);flechaSol.traverse(o=>o.layers.set(GUIA));guias.add(flechaSol);
- etSol=etiqueta(hora==='noche'?'LUNA':hora==='lluvia'?'CIELO NUBLADO · sin sol directo':'SOL · '+L.nom.toLowerCase());etSol.position.copy(pos).add(new THREE.Vector3(0,4,0));etSol.scale.set(10,1.9,1);guias.add(etSol);
+ solBola.position.copy(pos);solBola.material.color.setHex(hora==='noche'?0xcfd9f0:(hora==='lluvia'||hora==='nublado')?0x9aa3ab:L.col);
+ flechaSol=new THREE.ArrowHelper(dir.clone().negate(),pos,40,(hora==='lluvia'||hora==='nublado')?0x9aa3ab:0xffd27a,2.4,1.4);flechaSol.traverse(o=>o.layers.set(GUIA));guias.add(flechaSol);
+ etSol=etiqueta(hora==='noche'?'LUNA':hora==='lluvia'?'CIELO NUBLADO · lluvia':hora==='nublado'?'CIELO NUBLADO · ya no llueve':'SOL · '+L.nom.toLowerCase());etSol.position.copy(pos).add(new THREE.Vector3(0,4,0));etSol.scale.set(10,1.9,1);guias.add(etSol);
  const [c,i]=BOCA_POR_HORA[hora]||[0xffffff,2];luzBoca.color.setHex(c);luzBoca.intensity=i;haz.material.color.setHex(c);haz.material.opacity=hora==='noche'?0.04:0.13;lluvia.visible=hora==='lluvia'}
 /* la lluvia: gotas afuera de la boca, se ven también en el cuadro de la toma */
 const NG=1400,gotas=new Float32Array(NG*6);const lluvia=new THREE.LineSegments(new THREE.BufferGeometry(),new THREE.LineBasicMaterial({color:0xb8c4cc,transparent:true,opacity:0.55}));
@@ -245,7 +246,7 @@ function llover(dt){if(!lluvia.visible)return;const a=lluvia.geometry.attributes
 function dondeLuz(){shot.updateMatrixWorld();const ojo=ojosDe();let src,nom;
  if(st&&st.lucOn){src=luc.position.clone();nom='la luciérnaga'}
  else if(balam.position.x>26){src=BOCA_LUZ.clone();nom='la boca de la cueva'}
- else{src=ojo.clone().addScaledVector(new THREE.Vector3(...LUCES[hora].sol).normalize(),100);nom=hora==='noche'?'la luna':hora==='lluvia'?'el cielo nublado':'el sol'}
+ else{src=ojo.clone().addScaledVector(new THREE.Vector3(...LUCES[hora].sol).normalize(),100);nom=hora==='noche'?'la luna':(hora==='lluvia'||hora==='nublado')?'el cielo nublado':'el sol'}
  const inv=shot.matrixWorldInverse,a=ojo.clone().applyMatrix4(inv),b=src.clone().applyMatrix4(inv),d=b.sub(a).normalize();
  let es,en;
  if(d.z>0.45){es=`de frente: viene de detrás de la cámara (${nom}) y le da en la cara`;en=`the light comes from behind the camera (${nom==='la boca de la cueva'?'daylight from the cave mouth':nom==='la luciérnaga'?'the firefly':nom==='la luna'?'moonlight':nom==='el cielo nublado'?'overcast sky':'the sun'}) and falls on his face and chest`}
@@ -331,6 +332,8 @@ function continuar(){const b=BASE(),a=anterior();if(!a)return b;const fin=a.b[a.
 function st0fix(){const a=todo();let c=false;for(const k in a)if(a[k].edad==='0.55'){a[k].edad='0.42';c=true}if(c)try{localStorage.setItem(KEY,JSON.stringify(a))}catch(e){}return c}
 function lluviaEsc2(){try{if(localStorage.getItem('balam-previz-lluvia-esc2'))return;const a=todo();for(const k of ['D1-T04','D1-T05','D1-T06'])if(a[k])a[k].hora='lluvia';localStorage.setItem(KEY,JSON.stringify(a));localStorage.setItem('balam-previz-lluvia-esc2','1')}catch(e){}}
 lluviaEsc2();
+function tomas9dic(){try{if(localStorage.getItem('balam-previz-9dic'))return;const a=todo();for(const k of ['D1-T06','D1-T07','D1-T08','D1-T09','D1-T10'])if(a[k]){a[k+' antes 9dic']=a[k];delete a[k]}if(a['D1-T05'])a['D1-T05'].hora='nublado';localStorage.setItem(KEY,JSON.stringify(a));localStorage.setItem('balam-previz-9dic','1')}catch(e){}}
+tomas9dic();
 function abrir(){pintarPlan();setTimeout(()=>typeof aplicarProps==='function'&&aplicarProps(),0);if(st0fix())0;titulo.visible=tomaId()==='D1-T00';st=todo()[tomaId()]||continuar();$('#dur').value=st.dur;$('#t').max=st.dur;$('#t').value=Math.min(+$('#t').value,st.dur);
  $('#edad').value=st.edad;$('#lens').value=st.lens;luz(st.hora);lente();pose(0);apuntar(0);camModo(st.cam,true);$('#lucOn').setAttribute('aria-pressed',st.lucOn);$('#t').value=0;pose(0);marcas();$('#out').value='';$('#reply').textContent=''}
 $('#nueva').onclick=()=>{try{const a=todo();delete a[tomaId()];localStorage.setItem(KEY,JSON.stringify(a))}catch(e){}abrir()};
@@ -414,7 +417,7 @@ function lado(p){const v=p.clone().project(shot);return {x:v.x,en:v.x<-0.33?'lef
 function ficha(){const D=st.dur,t0=+$('#t').value;pose(0);shot.updateMatrixWorld();const a=lado(ojosDe());pose(D);shot.updateMatrixWorld();const b=lado(ojosDe());pose(t0);
  const dx=b.x-a.x,quieto=Math.abs(dx)<0.15,dir=quieto?'casi no cambia de lado':dx<0?'se mueve de derecha a izquierda':'se mueve de izquierda a derecha',dirEn=quieto?'keeps his place in the frame':dx<0?'walks from the right side of the frame toward the left side':'walks from the left side of the frame toward the right side';
  const edad={0.42:'cachorro',0.8:'adolescente',1:'adulto'}[st.edad],edadEn={0.42:'a small young jaguar cub, clearly a cub and never a grown jaguar',0.8:'an adolescent jaguar',1:'an adult jaguar'}[st.edad];
- const horaEn={amanecer:'dawn, low warm sun from the left',mediodia:'midday, high sun filtered through the canopy',atardecer:'sunset, low orange sun',noche:'night, faint cold moonlight',lluvia:'a rainy morning, overcast grey daylight, no direct sun'}[hora];const LZ=dondeLuz();
+ const horaEn={amanecer:'dawn, low warm sun from the left',mediodia:'midday, high sun filtered through the canopy',atardecer:'sunset, low orange sun',noche:'night, faint cold moonlight',lluvia:'a rainy morning, overcast grey daylight, no direct sun',nublado:'just after the rain: soft overcast daylight, wet ground and leaves, no direct sun, no rain falling'}[hora];const LZ=dondeLuz();
  const camEs={fija:'fija',mira:'fija en su lugar, gira siguiendo a Balam',acompana:'viaja con Balam a la misma distancia',claves:`se mueve entre ${st.c.length} claves`}[st.cam];
  const camEn={fija:'Fixed camera, no camera movement: no pan, no tilt, no push in, no zoom.',mira:'The camera stays in place and slowly pans to follow him; it does not travel.',acompana:'The camera travels alongside him at a constant distance, smoothly.',claves:'The camera moves slowly and smoothly, as in the reference.'}[st.cam];
  const plano=st.lens<=24?'Wide shot':st.lens>=85?'Close shot':st.lens>=50?'Medium shot':'Medium wide shot';
@@ -450,7 +453,7 @@ const herramientas=[
    let mira;if(mira_a==='balam'||!LUG[mira_a])mira=ojosDe();else{const q=P(mira_a);mira=new THREE.Vector3(q[0],q[1]+mira_altura,q[2])}shot.lookAt(mira);
    const k={p:shot.position.toArray(),q:shot.quaternion.toArray(),m:mira.toArray()};if(st.cam==='claves'&&typeof segundo==='number')ponerClave('c',segundo,k);else{st.c[0]={t:0,...k};offset=null}return 'ok'}},
  {name:'modo_camara',description:'Cómo se porta la cámara: fija, mira (se queda y gira siguiendo a Balam), acompana (viaja con él), claves.',inputSchema:{type:'object',properties:{modo:{type:'string',enum:['fija','mira','acompana','claves']}},required:['modo']},execute:({modo})=>{camModo(modo,true);return 'ok'}},
- {name:'ajustes',description:'Cambia duración (cualquier número entero de 1 a 60 s; las tomas largas se dividen en tramos de 10 s o menos), lente (18, 24, 35, 50, 85), luz (amanecer, mediodia, atardecer, noche, lluvia), edad (cachorro, adolescente, adulto) y luciérnaga encendida o apagada.',inputSchema:{type:'object',properties:{duracion:{type:'number'},lente:{type:'number'},luz:{type:'string'},edad:{type:'string'},luciernaga:{type:'boolean'},intensidad_luciernaga:{type:'number',description:'0.3 apenas, 1 suave, 3 fuerte'}}},
+ {name:'ajustes',description:'Cambia duración (cualquier número entero de 1 a 60 s; las tomas largas se dividen en tramos de 10 s o menos), lente (18, 24, 35, 50, 85), luz (amanecer, mediodia, atardecer, noche, lluvia, nublado), edad (cachorro, adolescente, adulto) y luciérnaga encendida o apagada.',inputSchema:{type:'object',properties:{duracion:{type:'number'},lente:{type:'number'},luz:{type:'string'},edad:{type:'string'},luciernaga:{type:'boolean'},intensidad_luciernaga:{type:'number',description:'0.3 apenas, 1 suave, 3 fuerte'}}},
   execute:({duracion:d,lente:l,luz:lz,edad:e,luciernaga,intensidad_luciernaga:li})=>{if(typeof li==='number')st.lucI=li;if(d>=1&&d<=60)duracion(d);if(l){$('#lens').value=String(l);lente()}if(lz)luz(lz);if(e){$('#edad').value={cachorro:'0.42',adolescente:'0.8',adulto:'1'}[e]||'0.42'}if(typeof luciernaga==='boolean')st.lucOn=luciernaga;return 'ok'}},
  {name:'luciernaga_clave',description:'Pone la luciérnaga en un lugar o coordenadas en un segundo; con varias claves vuela.',inputSchema:{type:'object',properties:{segundo:{type:'number'},lugar:{type:'string'},x:{type:'number'},y:{type:'number'},z:{type:'number'}},required:['segundo']},
   execute:({segundo,lugar,x,y,z})=>{const p=lugar&&LUG[lugar]?P(lugar):[x??30,0,z??0];p[1]=(y??(p[1]+1.5));ponerClave('f',segundo,{p});st.lucOn=true;return 'ok'}}];
